@@ -36,7 +36,7 @@ function externalLinksInNewTab() {
 export default defineConfig({
   site: 'https://placona.co.uk',
   output: 'static',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/social-mcp/') })],
   markdown: {
     processor: unified({ rehypePlugins: [externalLinksInNewTab] }),
     shikiConfig: {
