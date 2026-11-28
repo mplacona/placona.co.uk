@@ -12,6 +12,8 @@ interface Props {
   noindex?: boolean;
   /** Overrides the composed <title> entirely, for titles that must stay under 60 characters. */
   seoTitle?: string;
+  /** Extra JSON-LD nodes for this page, added to the @graph after WebSite and Person. */
+  extraSchema?: Record<string, unknown>[];
 }
 
 const BRAND = 'Marcos Placona';
@@ -27,7 +29,8 @@ const {
   publishedTime,
   categories = [],
   noindex = false,
-  seoTitle
+  seoTitle,
+  extraSchema = []
 } = Astro.props;
 
 // Search engines truncate around 60 characters, so only append the brand when it fits.
@@ -88,6 +91,8 @@ if (type === 'article') {
     mainEntityOfPage: { '@type': 'WebPage', '@id': canonical.href }
   });
 }
+
+schema.push(...extraSchema);
 
 const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': schema });
 ---

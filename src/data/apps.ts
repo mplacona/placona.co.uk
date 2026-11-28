@@ -25,22 +25,116 @@ export type App = {
   privacySections?: { heading: string; paragraphs: string[] }[];
   /** Shown as "Last updated …" at the foot of the privacy page. */
   privacyUpdated?: string;
+  /** Price paragraph on the app page, copied from the live App Store listing. */
+  pricing?: string;
+  /**
+   * SoftwareApplication structured data for the app page. Facts must match the live UK App Store
+   * listing that appStoreUrl points to (category, in-app purchase names and prices). No ratings
+   * until the listing has them.
+   */
+  schema?: {
+    applicationCategory: string;
+    offers: { name: string; price: string }[];
+  };
 };
 
 export const apps: App[] = [
   {
     slug: 'voicecrisp',
-    name: 'VoiceCrisp',
+    name: 'VoiceCrisp: Offline Dictation',
     tagline: 'Speak. Get clean text.',
-    status: 'Coming soon to the App Store',
-    description: 'VoiceCrisp turns rough dictation into clean, usable text on your iPhone, fixing punctuation, casing and spacing on-device without changing what you said.',
+    status: 'Offline dictation for iPhone',
+    icon: '/images/apps/voicecrisp-icon.png',
+    appStoreUrl: 'https://apps.apple.com/gb/app/offline-dictation-voicecrisp/id6796827445',
+    description: 'VoiceCrisp is offline dictation for iPhone. Speech recognition and cleanup run on your device, so you get tidy, corrected text without sending a word to the cloud.',
     boundaryHeading: 'Clean dictation, without changing your point.',
-    boundary: 'It corrects recognition mistakes, punctuation, casing and word spacing while keeping what you said intact. It does not summarise your dictation or turn it into something else.',
-    privacy: 'VoiceCrisp is designed to work on-device. Its product privacy details will be published here before public App Store release.',
-    privacyDetails: [
-      'VoiceCrisp does not require an account. The app is designed to process dictation on-device, without an analytics or advertising SDK.',
-      'If this changes in a shipping build, this policy and the App Store privacy declaration will be updated before release.'
+    boundary: 'Hold the button and speak. Whisper speech recognition runs on your iPhone, then a second local pass fixes grammar, homophones, dropped words and mis-hearings, so you get finished text in about a second. It corrects what you said; it does not summarise it or change its meaning. iOS does not let any keyboard use the microphone, so you dictate in VoiceCrisp, then insert the text into any app with the VoiceCrisp keyboard or the clipboard.',
+    features: [
+      'On-device Whisper speech recognition. After the one-time model download, dictation works in airplane mode.',
+      'A second local pass repairs grammar, homophones and mis-transcriptions, which helps with accented English and technical words.',
+      'Custom vocabulary for names, brands and jargon, plus always-correct replacements for words it keeps getting wrong.',
+      'Start a dictation in the app, from the Action Button, Siri or a Shortcut.',
+      'Every transcript is appended to a plain Markdown file, one per month, in the Files app.',
+      'A keyboard for inserting recent dictations into any app.',
+      'No account, no sign-in and no tracking. Audio is deleted once it has been transcribed.'
     ],
+    pricing: 'Free to download. VoiceCrisp Monthly is £7.99 ($7.99) a month and VoiceCrisp Lifetime is a one-time £19.99 ($19.99), both as in-app purchases on the App Store. Needs iOS 17 or later; the advanced cleanup pass needs an iPhone with Apple Intelligence on iOS 26, and older devices use a fast rule-based cleanup instead.',
+    schema: {
+      applicationCategory: 'UtilitiesApplication',
+      offers: [
+        { name: 'Free download', price: '0' },
+        { name: 'VoiceCrisp Monthly', price: '7.99' },
+        { name: 'VoiceCrisp Lifetime', price: '19.99' }
+      ]
+    },
+    privacy: 'VoiceCrisp runs speech recognition and text correction on your iPhone. There is no account and no tracking, and audio is deleted after transcription.',
+    privacyDetails: [],
+    privacyUpdated: '28 November 2026',
+    privacySections: [
+      {
+        heading: 'What VoiceCrisp processes',
+        paragraphs: [
+          'VoiceCrisp accesses your microphone only when you choose to record. Your speech is transcribed and corrected for recognition mistakes, punctuation and text coherence on your device. It does not summarise your dictation or change its meaning. Audio is deleted after transcription.'
+        ]
+      },
+      {
+        heading: 'What is collected',
+        paragraphs: [
+          'VoiceCrisp has no user accounts and no advertising or analytics SDKs. It does not collect your recordings, transcripts, contacts, usage data or identifiers.'
+        ]
+      },
+      {
+        heading: 'Network use',
+        paragraphs: [
+          'The app downloads a speech-recognition model when you choose one. Once a model is downloaded, transcription and correction work locally. Network information needed for that download is handled by the download connection and is not retained.'
+        ]
+      },
+      {
+        heading: 'Keyboard extension',
+        paragraphs: [
+          'The VoiceCrisp keyboard does not record audio. It only inserts dictations you have already created in VoiceCrisp into a text field you choose.'
+        ]
+      },
+      {
+        heading: 'Files and sharing',
+        paragraphs: [
+          'If you enable Markdown transcript files or choose to share text, those actions are controlled by you and use the destinations you select. VoiceCrisp does not receive a copy.'
+        ]
+      },
+      {
+        heading: 'Purchases',
+        paragraphs: [
+          'Purchases are processed by Apple through the App Store. VoiceCrisp does not receive your payment details.'
+        ]
+      }
+    ],
+    faq: [
+      {
+        question: 'Does VoiceCrisp work offline?',
+        answer: 'Yes. VoiceCrisp downloads a speech model the first time you open it, and you choose the size during setup (the default is 148 MB). After that, dictation and cleanup work in airplane mode.'
+      },
+      {
+        question: 'Can I dictate straight into another app?',
+        answer: 'iOS does not let any keyboard use the microphone. You dictate in VoiceCrisp, then switch to the VoiceCrisp keyboard in any app and tap a recent dictation to insert it, or paste it from the clipboard.'
+      },
+      {
+        question: 'Where are my transcripts saved?',
+        answer: 'Recent dictations are kept on your iPhone. Every transcript is also appended to a plain Markdown file, one per month, in the Files app, so you can open them in apps such as Obsidian, iA Writer, Drafts or Notes.'
+      },
+      {
+        question: 'What does it cost?',
+        answer: 'VoiceCrisp is free to download. VoiceCrisp Monthly is £7.99 ($7.99) a month and VoiceCrisp Lifetime is a one-time £19.99 ($19.99), both as in-app purchases. The price is shown on the purchase screen before you buy.'
+      },
+      {
+        question: 'How do I manage or cancel a subscription?',
+        answer: 'On your iPhone, open Settings, tap your name, then tap Subscriptions and choose VoiceCrisp. Cancel at least 24 hours before the renewal date, or Apple may renew it. A lifetime purchase is not a subscription, so there is nothing to cancel.'
+      },
+      {
+        question: 'Which devices does it run on?',
+        answer: 'VoiceCrisp needs iOS 17 or later. The advanced cleanup pass uses Apple\'s Foundation Models and needs an iPhone with Apple Intelligence on iOS 26. On older devices VoiceCrisp uses a fast rule-based cleanup engine, so dictation and correction still work.'
+      }
+    ],
+    termsUrl: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/',
     supportEmail: 'marcos@placona.co.uk',
     supportGuidance: 'Include your iPhone model, iOS version and a short description of what happened. Please do not send personal dictation content unless it is essential to reproducing the problem.'
   },
@@ -50,6 +144,13 @@ export const apps: App[] = [
     tagline: 'Walk on prepared.',
     status: 'For conference speakers',
     appStoreUrl: 'https://apps.apple.com/gb/app/green-room-talk-day-prep/id6802224870',
+    schema: {
+      applicationCategory: 'BusinessApplication',
+      offers: [
+        { name: 'Free download', price: '0' },
+        { name: 'Green Room Lifetime', price: '9.99' }
+      ]
+    },
     relatedLinks: [
       {
         href: '/apps/green-room/speaker-prep-checklist/',
@@ -76,8 +177,18 @@ export const apps: App[] = [
     slug: 'farm-mart',
     name: 'Farm Mart: As Advertised',
     tagline: 'Harvest, stock, sell. For real',
-    status: 'Coming soon to the App Store',
+    status: 'Farm shop game for iPhone',
     icon: '/images/apps/farm-mart-icon.png',
+    appStoreUrl: 'https://apps.apple.com/gb/app/farm-mart-as-advertised/id6830370051',
+    schema: {
+      applicationCategory: 'GameApplication',
+      offers: [
+        { name: 'Free download', price: '0' },
+        { name: 'Full Game', price: '7.99' },
+        { name: 'Full Game (Weekly)', price: '1.99' },
+        { name: 'Full Game (Monthly)', price: '3.99' }
+      ]
+    },
     description: 'Farm Mart is a cosy idle-arcade farm shop game for iPhone. Harvest crops, stock your shelves, serve customers and grow across towns. No ads, no gems, no energy timers.',
     boundaryHeading: 'The game you always hoped the ads were showing you.',
     boundary: 'Harvest crops, carry them to your mart, stock the shelves and serve customers, then hire staff and grow across towns: Sunny Acres, Millbrook bakery, Clover Dairy and Orchard Hill. The first town is free; a one-time Full Game unlock opens the rest. iPhone only, iOS 26 or later.',
