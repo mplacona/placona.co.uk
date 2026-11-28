@@ -6,9 +6,41 @@ export function getStaticPaths() {
   return apps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
 }
 const { app } = Astro.props;
+
+const pageUrl = new URL(`/apps/${app.slug}/`, Astro.site).href;
+const appSchema =
+  app.schema && app.appStoreUrl
+    ? [
+        {
+          '@type': 'SoftwareApplication',
+          '@id': `${pageUrl}#app`,
+          name: app.name,
+          description: app.description,
+          url: pageUrl,
+          operatingSystem: 'iOS',
+          applicationCategory: app.schema.applicationCategory,
+          downloadUrl: app.appStoreUrl,
+          installUrl: app.appStoreUrl,
+          ...(app.icon ? { image: new URL(app.icon, Astro.site).href } : {}),
+          author: { '@id': new URL('/about/#person', Astro.site).href },
+          offers: app.schema.offers.map((offer) => ({
+            '@type': 'Offer',
+            name: offer.name,
+            price: offer.price,
+            priceCurrency: 'GBP',
+            url: app.appStoreUrl
+          }))
+        }
+      ]
+    : [];
 ---
 
-<BaseLayout title={`${app.name} — ${app.tagline}`} description={app.description} canonicalPath={`/apps/${app.slug}/`}>
+<BaseLayout
+  title={`${app.name} — ${app.tagline}`}
+  description={app.description}
+  canonicalPath={`/apps/${app.slug}/`}
+  extraSchema={appSchema}
+>
   <article class="app-page">
     <section class="hero">
       {app.icon && <img class="app-icon" src={app.icon} alt={`${app.name} app icon`} width="128" height="128" />}
@@ -41,6 +73,15 @@ const { app } = Astro.props;
         <ul class="feature-list">
           {app.features.map((feature) => <li>{feature}</li>)}
         </ul>
+      </section>
+    )}
+    {app.pricing && (
+      <section class="content-section split-section">
+        <div>
+          <p class="eyebrow">Price</p>
+          <h2>What it costs.</h2>
+        </div>
+        <p>{app.pricing}</p>
       </section>
     )}
     {app.relatedLinks && (
