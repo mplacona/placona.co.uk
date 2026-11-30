@@ -189,12 +189,12 @@ export const apps: App[] = [
         { name: 'Full Game (Monthly)', price: '3.99' }
       ]
     },
-    description: 'Farm Mart is a cosy idle-arcade farm shop game for iPhone. Harvest crops, stock your shelves, serve customers and grow across towns. No ads, no gems, no energy timers.',
+    description: 'Farm Mart is a cosy idle-arcade farm shop game for iPhone. Harvest, stock shelves, serve customers and grow across five towns. No ads, gems or energy timers.',
     boundaryHeading: 'The game you always hoped the ads were showing you.',
-    boundary: 'Harvest crops, carry them to your mart, stock the shelves and serve customers, then hire staff and grow across towns: Sunny Acres, Millbrook bakery, Clover Dairy and Orchard Hill. The first town is free; a one-time Full Game unlock opens the rest. iPhone only, iOS 26 or later.',
+    boundary: 'Harvest crops, carry them to your mart, stock the shelves and serve customers, then hire staff and grow across five towns: Sunny Acres, Millbrook Bakery, Clover Dairy, Orchard Hill and Snowberry Fell in Lapland, which opens on 1 December. The first town is free; a one-time Full Game unlock opens the rest. iPhone only, iOS 26 or later.',
     features: [
       'Harvest, carry, stock and serve: a hands-on farm shop you run yourself.',
-      'Hire staff and grow across four towns, from Sunny Acres to Orchard Hill.',
+      'Hire staff and grow across five towns, from Sunny Acres to Snowberry Fell in Lapland.',
       'No ads, no gems and no energy timers.',
       'The first town is free. Full Game opens the others as a one-time lifetime purchase or a subscription.'
     ],
