@@ -198,20 +198,28 @@ export const apps: App[] = [
       'No ads, no gems and no energy timers.',
       'The first town is free. Full Game opens the others as a one-time lifetime purchase or a subscription.'
     ],
-    privacy: 'Farm Mart has no account, no ads and no tracking. Your save game stays on your iPhone, and purchases are handled by Apple and RevenueCat.',
+    privacy: 'Farm Mart has no account, no ads and no tracking. Your save game stays on your iPhone, purchases are handled by Apple and RevenueCat, and anonymous gameplay statistics, which you can turn off, help improve the game.',
     privacyDetails: [],
-    privacyUpdated: '8 November 2026',
+    privacyUpdated: '4 December 2026',
     privacySections: [
       {
         heading: 'What Farm Mart does not do',
         paragraphs: [
-          'Farm Mart has no account or sign-in. It has no ads and no analytics, and it does not track you. No data is sold or shared for advertising.'
+          'Farm Mart has no account or sign-in. It has no ads, and it does not track you. No data is sold or shared for advertising.'
         ]
       },
       {
         heading: 'What stays on your device',
         paragraphs: [
           'Your save game and settings stay on your device.'
+        ]
+      },
+      {
+        heading: 'Anonymous gameplay statistics',
+        paragraphs: [
+          'From version 1.2, Farm Mart sends anonymous gameplay statistics to <a href="https://posthog.com/privacy">PostHog</a>, an analytics service, so we can see which towns and upgrades players reach and improve the game. These include events such as a town being opened or finished, an upgrade bought, or the Full Game screen being shown, together with basic device and app details (device model, iOS version, app version and language).',
+          'They are tied only to a random ID created when the app is installed, never to your name, Apple Account, Game Center profile or advertising ID. Your location is not recorded, and nothing you type or see on screen is captured.',
+          'You can turn this off at any time in Settings › Share anonymous usage data. Read <a href="https://posthog.com/privacy">PostHog\'s privacy policy</a>.'
         ]
       },
       {
