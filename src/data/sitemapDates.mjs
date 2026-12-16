@@ -5,6 +5,8 @@
  * here get no <lastmod>, which is better than a wrong one.
  */
 export const sitemapDates = {
+  '/experiments/': '2026-12-16',
+  '/experiments/agents-md/': '2026-12-16',
   '/apps/': '2026-11-28',
   '/apps/voicecrisp/': '2026-11-28',
   '/apps/voicecrisp/privacy/': '2026-11-28',
