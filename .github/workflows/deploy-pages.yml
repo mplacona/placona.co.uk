@@ -27,8 +27,6 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run build
-        env:
-          PUBLIC_SIGNUP_URL: ${{ vars.PUBLIC_SIGNUP_URL }}
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:

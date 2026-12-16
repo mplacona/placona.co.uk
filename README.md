@@ -18,11 +18,9 @@ npm run dev
 - App pages live in `src/data/apps.ts` and are published at `/apps/<slug>/`, with matching `/privacy/` and `/support/` routes.
 - The original Jekyll posts remain in `_posts/` as migration source material. Run `npm run migrate:posts` after editing them, then commit the regenerated Markdown.
 
-## Get the next experiment (signup link)
+## Get the next experiment
 
-The homepage `#subscribe` section and the experiment pages share one call to action (`src/components/SubscribeCta.astro`). It reads the hosted signup page from `PUBLIC_SIGNUP_URL` (an `https` URL), falling back to `DEFAULT_SIGNUP_URL` in `src/data/site.ts`. Set it as a repository variable (Settings, Secrets and variables, Variables) and both workflows pass it to the build, or copy `.env.example` to `.env` locally.
-
-While no URL is set the button opens an email to the public contact address asking to hear about the next experiment. It never pretends to be a signup form.
+Deploy the DevRel Bridge `/api/experiments` route first. SubscribeCta posts an email and explicit opt-in, then a ten-minute confirmation code. No credentials in Pages. Preview paths do not submit. The public `/experiments.json` feed is built from the same published experiment data as the index.
 
 ## Checks and deployment
 
