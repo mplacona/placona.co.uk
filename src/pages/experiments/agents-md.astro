@@ -16,18 +16,6 @@ const snippet = [
 const prompt =
   'Add sign-in, sign-up and signed-in user controls to the Next.js root layout with Clerk. Write it in TypeScript (React). Reply with just the code, in fenced code blocks (one per file if it needs more than one).';
 
-const flags = [
-  '# Claude Code 2.1.326',
-  'claude -p --model claude-sonnet-5-5 \\',
-  '  --permission-mode bypassPermissions \\',
-  '  --output-format stream-json --verbose \\',
-  '  --disallowedTools WebFetch,WebSearch,Bash',
-  '',
-  '# Codex CLI 0.147.0',
-  'codex exec --sandbox read-only -c web_search="disabled"'
-].join('\n');
-
-// Verbatim lines from one Claude Code run (Clerk, README condition, first repeat), trimmed to the relevant parts.
 const clerkReadmeMiss = [
   '// app/layout.tsx',
   'import {',
@@ -70,6 +58,7 @@ const published = new Date('2026-12-16T09:00:00Z');
       I gave two coding agents eight small jobs on products whose APIs changed recently. With five lines of current names in <code>AGENTS.md</code>, every run wrote the current version. With the same five lines in <code>README.md</code>, most did not.
     </p>
 
+    <p><a href="https://www.youtube.com/watch?v=nqujfZWroAc">Watch the experiment on YouTube</a> or follow the method below.</p>
     <div class="stat-row" role="list">
       {experiment.stats.map((stat) => (
         <div class="stat" role="listitem">
@@ -108,8 +97,7 @@ const published = new Date('2026-12-16T09:00:00Z');
     <pre><code>{snippet}</code></pre>
     <p>And this is the whole prompt for that job:</p>
     <pre><code>{prompt}</code></pre>
-    <p>The flags that mattered for keeping the agents honest:</p>
-    <pre><code>{flags}</code></pre>
+    <p>To try this, use fresh test folders without credentials. Leave permission checks on, turn off web access and check the tool trace before counting each run. Keep the prompt identical and change only the file containing the guidance.</p>
 
     <h2>Results by product</h2>
     <p>Runs of two that wrote the current version, by my own rules.</p>
@@ -140,7 +128,7 @@ const published = new Date('2026-12-16T09:00:00Z');
     <p>The sharpest cases were runs where the same lines sat in a README that was never opened. This is from the Claude Code Clerk run with the README, trimmed to the relevant lines:</p>
     <pre><code>{clerkReadmeMiss}</code></pre>
     <p>That agent wrote the two names its own README said not to use, because it never looked at the README. The same job with the same lines in <code>AGENTS.md</code> came out with <code>&lt;Show when="signed-in"&gt;</code> and <code>&lt;Show when="signed-out"&gt;</code>.</p>
-    <p>Both vendors say as much in their docs. Codex: "Codex reads <code>AGENTS.md</code> files before doing any work." (<a href="https://developers.openai.com/codex/guides/agents-md">Codex guide</a>). Claude Code reads <code>AGENTS.md</code> as project instructions too, but only when there is no <code>CLAUDE.md</code> in the working folder or above it (<a href="https://code.claude.com/docs/en/memory">Claude Code memory docs</a>). I confirmed both with a probe: a marker line in <code>AGENTS.md</code> was quoted back by both agents, and the same line in <code>README.md</code> was not.</p>
+    <p>In a separate check, both agents quoted a marker line from <code>AGENTS.md</code> but missed the same line in <code>README.md</code>. That describes the versions and folders I tested. Check what your own setup reads before relying on it.</p>
 
     <h2>What went wrong</h2>
     <ul>
