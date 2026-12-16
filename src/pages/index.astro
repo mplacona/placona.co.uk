@@ -2,7 +2,12 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
+import SubscribeCta from '../components/SubscribeCta.astro';
 import { groupPostsByYear } from '../utils/posts';
+import { experiments, formatExperimentDate } from '../data/experiments';
+import { SOCIALS } from '../data/site';
+
+const latestExperiment = [...experiments].sort((a, b) => b.date.localeCompare(a.date))[0];
 
 const all = (await getCollection('blog', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -22,19 +27,23 @@ const searchDataJson = JSON.stringify(searchData).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
-  description="Marcos Placona writes about developer relations, software and independent products, and builds small local-first native iOS apps."
+  description="Marcos Placona builds software and tests which parts of his work he can hand over to AI, showing the code, the mistakes and the time it took."
   canonicalPath="/"
 >
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Developer relations · software · independent products</p>
-        <h1>Developer relations, from someone who still ships code.</h1>
-        <p>I write about developer relations, running AI on hardware I own, and the small native apps I build as side quests.</p>
+        <p class="eyebrow">Software · AI experiments · independent apps</p>
+        <h1>I build software and test which parts of my work I can hand over to AI.</h1>
+        <p>I show the code, the mistakes and how long it took.</p>
+        <div class="cta-row">
+          <a class="button" href="#subscribe">Get the next experiment</a>
+          <a class="button-secondary" href={`/experiments/${latestExperiment.slug}/`}>See the latest experiment</a>
+        </div>
         <div class="byline">
           <img src="/images/marcos_bw_200_optim.jpg" alt="" width="44" height="44" loading="lazy" />
           <p>
-            <strong>Marcos Placona</strong> — developer relations leader, consultant
+            <strong>Marcos Placona</strong>, developer relations leader, consultant
             and builder of small local-first apps. <a href="/about/">More about me</a>.
           </p>
         </div>
@@ -63,19 +72,19 @@ const searchDataJson = JSON.stringify(searchData).replace(/</g, '\\u003c');
             <span class="terminal-dot terminal-dot-red"></span>
             <span class="terminal-dot terminal-dot-yellow"></span>
             <span class="terminal-dot terminal-dot-green"></span>
-            <span class="terminal-title">marcos@mac-mini — zsh</span>
+            <span class="terminal-title">marcos@mac-mini · zsh</span>
           </div>
           <div class="terminal-body">
             <div class="terminal-line">
               <span class="terminal-prompt">marcos@mac-mini ~ %</span>
               <span class="terminal-cmd">ls shipped/</span>
             </div>
-            <div class="terminal-line terminal-output">devrel-bridge/  green-room/  mentiondrop/  voicecrisp/</div>
+            <div class="terminal-line terminal-output">devrel-bridge/  experiments/  green-room/  mentiondrop/  voicecrisp/</div>
             <div class="terminal-line">
               <span class="terminal-prompt">marcos@mac-mini ~ %</span>
               <span class="terminal-cmd">whoami</span>
             </div>
-            <div class="terminal-line terminal-output">developer relations · software · independent apps</div>
+            <div class="terminal-line terminal-output">builds software · tests what AI can do · shows the receipts</div>
             <div class="terminal-line">
               <span class="terminal-prompt">marcos@mac-mini ~ %</span>
               <span class="terminal-cursor"></span>
@@ -87,6 +96,51 @@ const searchDataJson = JSON.stringify(searchData).replace(/</g, '\\u003c');
   </section>
 
   <script type="application/json" id="quick-search-data" is:inline set:html={searchDataJson} />
+
+  <section class="content-section" aria-labelledby="latest-experiment">
+    <div class="section-heading">
+      <h2 id="latest-experiment">Latest experiment</h2>
+      <p class="eyebrow"><a href="/experiments/">All experiments</a></p>
+    </div>
+    <article class="experiment-card">
+      <p class="eyebrow">Experiment {String(latestExperiment.number).padStart(2, '0')} · {formatExperimentDate(latestExperiment.date)}</p>
+      <h3><a href={`/experiments/${latestExperiment.slug}/`}>{latestExperiment.title}</a></h3>
+      <p>{latestExperiment.summary}</p>
+      <div class="stat-row" role="list">
+        {latestExperiment.stats.map((stat) => (
+          <div class="stat" role="listitem">
+            <span class="stat-value">{stat.value}</span>
+            <span class="stat-label">{stat.label}</span>
+          </div>
+        ))}
+      </div>
+      <p><a class="text-link" href={`/experiments/${latestExperiment.slug}/`}>Read the code, the mistakes and the timings <span aria-hidden="true">→</span></a></p>
+    </article>
+  </section>
+
+  <SubscribeCta id="subscribe" />
+
+  <section class="content-section" aria-labelledby="more-heading">
+    <div class="section-heading"><h2 id="more-heading">What else I do</h2></div>
+    <div class="app-grid">
+      <article class="app-card">
+        <p class="eyebrow">Apps</p>
+        <h3><a href="/apps/">Small apps, built to keep</a></h3>
+        <p>Local-first native iPhone apps with no account and no tracking, including VoiceCrisp, Green Room and Farm Mart.</p>
+        <a class="text-link" href="/apps/">See the apps <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="app-card">
+        <p class="eyebrow">Work with me</p>
+        <h3><a href="https://devrelbridge.com">DevRel Bridge</a></h3>
+        <p>I run DevRel Bridge, a UK consultancy that helps developer-tool companies connect developer adoption to revenue. Fixed-scope engagements, no retainers.</p>
+        <a class="text-link" href="https://devrelbridge.com">Work with me at DevRel Bridge <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+    <p class="book-credit">
+      I co-wrote <a href="https://devrelbridge.com/book"><cite>How to Build Developer Ecosystems</cite></a> with Amir Shevat.
+    </p>
+  </section>
+
   <section class="content-section" aria-labelledby="latest-writing">
     <div class="section-heading">
       <h2 id="latest-writing">Latest writing</h2>
@@ -101,6 +155,15 @@ const searchDataJson = JSON.stringify(searchData).replace(/</g, '\\u003c');
       ))}
     </div>
     <p><a class="button-secondary" href="/search/">Browse all writing</a></p>
+  </section>
+
+  <section class="content-section" aria-labelledby="find-me-heading">
+    <div class="section-heading"><h2 id="find-me-heading">Find me</h2></div>
+    <ul class="social-list">
+      {SOCIALS.map((social) => (
+        <li><a href={social.href} rel="me"><span>{social.label}</span> {social.handle}</a></li>
+      ))}
+    </ul>
   </section>
 </BaseLayout>
 

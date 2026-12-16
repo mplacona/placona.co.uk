@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const list = [...experiments].sort((a, b) => b.date.localeCompare(a.date));
+---
+
+<BaseLayout
+  title="Experiments"
+  seoTitle="Experiments: what I hand over to AI | Marcos Placona"
+  description="Experiments testing which parts of software work I can hand over to AI, with the code, the mistakes and the time each one took."
+  canonicalPath="/experiments/"
+>
+  <section class="hero compact-hero">
+    <p class="eyebrow">Experiments</p>
+    <h1>What I can hand over to AI, tested.</h1>
+    <p>I build software and test which parts of my work an AI agent can do for me. Every experiment shows the code, the mistakes and how long it took.</p>
+  </section>
+
+  <section class="content-section" aria-labelledby="how-heading">
+    <div class="section-heading"><h2 id="how-heading">How I run them</h2></div>
+    <ul class="rules">
+      <li>One question, written down before the runs.</li>
+      <li>The prompts and the code are on the page, so you can run it yourself.</li>
+      <li>The mistakes go in, including the ones that threw results away.</li>
+      <li>The time is the time on the clock, and I say what it leaves out.</li>
+    </ul>
+  </section>
+
+  <section class="content-section" aria-labelledby="all-heading">
+    <div class="section-heading">
+      <h2 id="all-heading">All experiments</h2>
+      <p class="eyebrow">{list.length} so far</p>
+    </div>
+    <div class="post-list">
+      {list.map((item) => (
+        <article class="post-card">
+          <div>
+            <h2><a href={`/experiments/${item.slug}/`}>{item.title}</a></h2>
+            <p>{item.summary}</p>
+          </div>
+          <p class="post-meta-col">
+            <time datetime={item.date}>{formatExperimentDate(item.date)}</time><br />
+            Experiment {String(item.number).padStart(2, '0')}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <SubscribeCta />
+</BaseLayout>

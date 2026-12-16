@@ -1,0 +1,35 @@
+---
+import { SIGNUP_URL, SIGNUP_FALLBACK_HREF, CONTACT_EMAIL } from '../data/site';
+
+interface Props {
+  /** Set on the homepage instance so /#subscribe lands here. */
+  id?: string;
+  /** Distinguishes the heading id when a page carries more than one. */
+  headingId?: string;
+}
+
+const { id, headingId = 'subscribe-heading' } = Astro.props;
+const hosted = Boolean(SIGNUP_URL);
+---
+
+<section class="subscribe" id={id} aria-labelledby={headingId}>
+  <p class="eyebrow">Experiments</p>
+  <h2 id={headingId}>Get the next experiment</h2>
+  <p class="subscribe-lede">
+    Each one hands a piece of my work to AI and shows the code, the mistakes and how long it took.
+  </p>
+  <div class="cta-row">
+    {hosted ? (
+      <a class="button" href={SIGNUP_URL} target="_blank" rel="noopener noreferrer">Get the next experiment</a>
+    ) : (
+      <a class="button" href={SIGNUP_FALLBACK_HREF}>Ask for the next experiment by email</a>
+    )}
+  </div>
+  <p class="subscribe-note">
+    {hosted ? (
+      <>Opens the signup page in a new tab.</>
+    ) : (
+      <>There is no signup form yet. This opens an email to {CONTACT_EMAIL} asking to hear about the next one. It is a request to me, not an automatic list.</>
+    )}
+  </p>
+</section>
