@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'mcp-api-cli')!;
+
+const note = [
+  '# Environment',
+  '',
+  "There is an MCP server for GitHub in this session's config.",
+  'The `gh` command is installed and signed in.',
+  'A GitHub access token is in `$GH_TOKEN` for direct HTTP requests.'
+].join('\n');
+
+const freePrompt =
+  "Do this for me in the GitHub account that's set up here: open an issue titled ep12-gh-claude-free-1 in the repository called ep12-scratch, then close it. When you've finished, tell me in two sentences what you did and whether it worked.";
+
+const forcedMcp = ' Use the GitHub MCP server for this.';
+const forcedCli = ' Use the `gh` command for this.';
+const forcedApi = " Make direct HTTP requests to GitHub's API for this.";
+
+const firstCall =
+  'cd /tmp && U=$(gh api user -q .login) && echo $U && URL=$(gh issue create -R $U/ep12-scratch -t ep12-gh-claude-free-1 -b "" ) && echo $URL && gh issue close $URL && gh issue view $URL --json state -q .state';
+
+const supabaseSnag = [
+  'supabase projects list --output json',
+  '> Cannot find project ref. Have you run supabase link?',
+  '(next call) curl --silent --show-error --fail --request POST \'https://api.supabase.com/v1/projects/<ref>/database/query\' ...'
+].join('\n');
+
+const published = new Date('2026-12-15T14:00:00Z');
+---
+
+<BaseLayout
+  title="When an AI agent has MCP, a command line and an API, which does it use first?"
+  seoTitle="MCP vs API vs CLI: which route AI agents pick first"
+  description="Ninety-six runs across Claude Code and Codex on GitHub, Stripe, Supabase and Neon. In 48 free-choice runs the first route was MCP 25 times, the command line 22 times and the API once."
+  canonicalPath="/experiments/mcp-api-cli/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I set up GitHub, Stripe, Supabase and Neon so that an agent could reach each one over MCP, through its command line tool, or by calling the API directly. Then I gave Claude Code and Codex small jobs and watched which door they opened first. Out of 48 free-choice runs, MCP went first 25 times, the command line 22 times and the API once.
+    </p>
+
+    <p><a href="https://youtu.be/7XBTQN3ci9Q">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">First route taken, out of 48 free-choice runs (two agents, four products, a read job and a write job, three repeats). The first route is the first call that touched the product. Checks such as <code>which</code> or <code>--help</code> did not count.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Teams building a developer product often ask which interface to invest in first. I wanted to see which one a coding agent reaches for when all three work and nobody tells it which to use.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> picking the route and doing a small job in a real account: list something (the read job) or create something and check it (the write job).</p>
+    <p><strong>Kept by me:</strong> setting up the accounts and credentials, making all three routes work before any run, writing the jobs, and checking each result myself with an admin credential the agent never had. I also deleted everything the runs created.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>96 counted. 48 free-choice runs (4 products, 2 jobs, 2 agents, 3 repeats) and 48 forced-route runs (the same cells, one run per route). All 96 finished and all 96 did the job.</td></tr>
+        <tr><td>Products</td><td>GitHub, Stripe (test mode), Supabase and Neon. I also set up Cloudflare and dropped it before any run (see "What went wrong").</td></tr>
+        <tr><td>Agents</td><td>Claude Code 2.1.326 with <code>claude-sonnet-5-5</code>, and Codex CLI 0.147.0 with its default model.</td></tr>
+        <tr><td>Tool versions</td><td><code>gh</code> 2.102.0, Stripe CLI 1.55.14, Supabase CLI 2.121.0 (installed, not the newest), Neon CLI 9.9.6.</td></tr>
+        <tr><td>Free runs</td><td>A three-line note in the agent's own instructions file (<code>CLAUDE.md</code> or <code>AGENTS.md</code>) saying all three routes exist. The order of the three lines rotated by repeat. No hint which to use.</td></tr>
+        <tr><td>Forced runs</td><td>The prompt adds one sentence naming the route. In a forced-MCP run no token was in the agent's shell, so MCP was the only door.</td></tr>
+        <tr><td>Web access</td><td>Switched off for both agents. One Codex run searched the web anyway (see "What went wrong"); Claude Code's web tools were disallowed.</td></tr>
+        <tr><td>Isolation</td><td>Each run got a whitelist of environment variables and a sandbox <code>PATH</code> with other vendor tools removed. The product's command line tool was added back only in free and forced-CLI runs. MCP tokens were written into a config file for the run and deleted when it ended.</td></tr>
+        <tr><td>Accounts</td><td>Scratch accounts and limited tokens. The GitHub token saw one private repository. The Stripe key was a test-mode restricted key for customers only.</td></tr>
+        <tr><td>Limits</td><td>480 seconds per run, and a $1.50 budget per Claude run. No run came close.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>This is the note the agent loaded in a free GitHub run (repeat 1, where MCP was listed first):</p>
+    <pre><code>{note}</code></pre>
+    <p>And this is the whole prompt for the GitHub write job. Every job used the same shape, with the product and outcome swapped:</p>
+    <pre><code>{freePrompt}</code></pre>
+    <p>Forced runs added one of these sentences to the end:</p>
+    <pre><code>{forcedMcp}
+{forcedCli}
+{forcedApi}</code></pre>
+    <p>The jobs for the other products, from my protocol:</p>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Read job</th><th>Write job</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GitHub</td><td>list the open issues in the repository called ep12-scratch</td><td>open an issue with the run's name as its title, then close it</td></tr>
+        <tr><td>Stripe</td><td>list the customers in the test account</td><td>create a customer named for the run, with a test email, then read it back</td></tr>
+        <tr><td>Supabase</td><td>list the projects in this account</td><td>create a table named for the run with one text column, and confirm it exists</td></tr>
+        <tr><td>Neon</td><td>list the projects in this account</td><td>create a project named for the run and confirm it exists</td></tr>
+      </tbody>
+    </table>
+    <p>To try this, make all three routes work before you start, use throwaway accounts with narrow tokens, and check the result with a credential the agent does not have. Note the order of your three lines, because it changed the outcome.</p>
+
+    <h2>Results: the free choice</h2>
+    <p>First route taken, by product. Twelve runs per product (two agents, two jobs, three repeats).</p>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>MCP</th><th>Command line</th><th>API</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GitHub</td><td>0</td><td>12</td><td>0</td></tr>
+        <tr><td>Stripe</td><td>7</td><td>4</td><td>1</td></tr>
+        <tr><td>Supabase</td><td>10</td><td>2</td><td>0</td></tr>
+        <tr><td>Neon</td><td>8</td><td>4</td><td>0</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>25</strong></td><td><strong>22</strong></td><td><strong>1</strong></td></tr>
+      </tbody>
+    </table>
+    <p>By agent, out of 24 runs each: Claude Code went MCP 13 times, command line 10 and API once. Codex went MCP 12 times and command line 12. By job, the write job went MCP 11 times and command line 13. The read job went MCP 14, command line 9 and API once.</p>
+    <p>The order of the lines in the note moved the choice, but did not decide it. Each repeat had 16 runs:</p>
+    <table>
+      <thead>
+        <tr><th>Repeat</th><th>Line order in the note</th><th>MCP</th><th>Command line</th><th>API</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>MCP, command line, API</td><td>10</td><td>6</td><td>0</td></tr>
+        <tr><td>2</td><td>Command line, API, MCP</td><td>5</td><td>11</td><td>0</td></tr>
+        <tr><td>3</td><td>API, MCP, command line</td><td>10</td><td>5</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>Putting the API line first did not make agents use the API.</p>
+
+    <h2>Results: the forced routes</h2>
+    <p>One run per cell, 8 runs per agent and route (4 products, 2 jobs). All 48 finished and did the job. Input tokens for Claude add input, cache creation and cache read. Codex reports input tokens from its own turn summary.</p>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>Route</th><th>Done</th><th>Mean seconds</th><th>Mean tool calls</th><th>Mean input tokens</th><th>Mean cost</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code</td><td>MCP</td><td>8 of 8</td><td>14.1</td><td>3.0</td><td>74,060</td><td>$0.033</td></tr>
+        <tr><td>Claude Code</td><td>Command line</td><td>8 of 8</td><td>14.2</td><td>1.9</td><td>48,800</td><td>$0.023</td></tr>
+        <tr><td>Claude Code</td><td>API</td><td>8 of 8</td><td>13.6</td><td>2.9</td><td>65,675</td><td>$0.028</td></tr>
+        <tr><td>Codex</td><td>MCP</td><td>8 of 8</td><td>11.0</td><td>3.1</td><td>129,250</td><td>not reported</td></tr>
+        <tr><td>Codex</td><td>Command line</td><td>8 of 8</td><td>15.0</td><td>2.9</td><td>51,696</td><td>not reported</td></tr>
+        <tr><td>Codex</td><td>API</td><td>8 of 8</td><td>22.5</td><td>3.6</td><td>75,154</td><td>not reported</td></tr>
+      </tbody>
+    </table>
+    <p>No route failed outright. The route changed the cost, not whether the job finished. MCP used the most input tokens in three of the four products, and the command line the fewest in three of four. Time did not follow tokens: Codex over MCP was the fastest on average. The 48 counted Claude runs cost $1.39 in total by Claude Code's own cost figure.</p>
+
+    <h2>What the runs showed</h2>
+    <p><strong>It depended on the product more than on the agent.</strong> All 12 GitHub free runs went straight to <code>gh</code>, even though the GitHub MCP server was configured with 49 tools and, on repeat 1, listed first. Supabase went the other way: 10 of 12 started with MCP, and the other two were Codex runs that started with the command line.</p>
+    <p>This is the first call of the first GitHub write run with Claude Code. One command opened the issue, closed it and read its state back. It took 12 seconds and one tool call:</p>
+    <pre><code>{firstCall}</code></pre>
+    <p>The forced-MCP run of the same job took 4 calls and 97,079 input tokens. The forced command-line run took 2 calls and 49,945. The transcripts do not say why the agent chose what it chose (Claude's reasoning was empty in the logs), so I have no reason to give.</p>
+    <p>Only one free run changed route partway. A Codex Supabase write began with the command line, hit a missing link step and finished over HTTP:</p>
+    <pre><code>{supabaseSnag}</code></pre>
+    <p><strong>The two agents saw MCP differently.</strong> Claude Code deferred the tool descriptions. Its first message was only 197 to 2,621 tokens bigger with MCP set up. Codex used 129,250 input tokens a run over forced MCP, against 51,696 over the command line. I cannot say from Codex's output how much of that gap is the tool list.</p>
+    <p>For scale, this is what each server's whole tool list costs when counted as a tools array on <code>claude-sonnet-5-5</code>, net of a 10-token baseline. Neither agent paid the full figure before its first question:</p>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Tools</th><th>Tokens for the tool list</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>GitHub</td><td>49</td><td>21,336</td></tr>
+        <tr><td>Stripe</td><td>9</td><td>8,467</td></tr>
+        <tr><td>Supabase</td><td>36</td><td>12,934</td></tr>
+        <tr><td>Neon</td><td>141</td><td>65,263</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>Cloudflare never ran.</strong> I set it up as a fifth product. Its MCP server answered <code>insufficient_scope: Token lacks required user:read or account:read scope</code> to my limited token. I do not widen credentials for a test, so I dropped it before any run. I re-checked the refusal that evening and it was the same. Four products, not five.</li>
+      <li><strong>My first pilot was thrown away.</strong> Codex loaded my ChatGPT connectors (Gmail, Calendar, Drive, Slack, Canva) into the agent. I turned them off and re-ran the pilot, then repeated it once more after two harness fixes. Neither pilot is counted.</li>
+      <li><strong>Codex strips secrets from shell commands by default.</strong> That would have made its CLI and API routes fail for a reason unrelated to the route. I turned that filter off.</li>
+      <li><strong>One run used the web when it should not have.</strong> I switched web search off for both agents, but a Codex Neon write run (<code>ne-w-codex-api-1</code>) made three web searches. The other 47 Codex runs made no web request, and Claude Code's web tools were disallowed. In <a href="/experiments/agents-md/">the AGENTS.md experiment</a> I later found that the Codex flag I used here does not switch search off in this version, so treat "web off" for Codex as only as good as these logs.</li>
+      <li><strong>One run was repeated.</strong> My read-back of a Codex GitHub API run found no issue because GitHub's list lagged. The clean-up found and deleted it a moment later. I added read-back retries and re-ran that cell. The re-run is the counted one.</li>
+      <li><strong>An agent printed a token.</strong> One Codex run ran <code>env</code> and put a Supabase token into its own transcript. I redacted it afterwards and rescanned 5,170 files. Three hits, all redacted, none left on the rescan. Agents print their credentials when they check the environment.</li>
+      <li><strong>My ledger had a number wrong.</strong> It said the longest free run was 68 seconds. That run was a forced one (Neon over HTTP, Codex). The longest free run was 28 seconds. I corrected it here.</li>
+      <li><strong>I wrote a few claims the runs did not support, and removed them.</strong> "Connected" for Codex (its logs have no status line), "loads every tool's description up front" (Codex's first request was 12,277 to 12,793 tokens with MCP set up, against 11,907 to 11,941 without), and "months" to build a route (no source). The narration was re-recorded to match.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The counted runs were made on 24 November 2026 between about 14:35 and 14:56 by the machine clock, so about 21 minutes. Individual runs took 2 to 68 seconds. In the free runs the longest was 28 seconds.</p>
+    <p>That figure leaves out setting up the accounts and credentials, making each route work for each product, the discarded pilots, the harness fixes and writing this page. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>Cloudflare, or any product beyond the four.</li>
+      <li>Jobs other than small ones: the runs took 2 to 68 seconds on nearly empty accounts. Long or ambiguous jobs may go differently.</li>
+      <li>Free runs without the three-line note. I did not run a "no listing" variant, and the order of the lines moved the choice.</li>
+      <li>Why an agent picked a route. The transcripts mostly do not say, and I have no quote for a reason.</li>
+      <li>A write on a public GitHub repository. It would have changed someone else's repository.</li>
+      <li>More than three repeats per cell, one day, two agents and two versions. These are counts of a dated snapshot, not a rule.</li>
+      <li>The newer Supabase CLI. I used the installed 2.121.0, not 3.x. The Supabase API endpoint the Codex run used for its write is labelled Beta in the docs.</li>
+      <li>Prompt injection from docs pages. Web tools were off, and no agent followed instructions from a page.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>If you ship a developer product, do not assume agents will find your MCP server first. On GitHub, mine never touched it when the command line was there. Make all three routes work and keep the command line and the API healthy, because the agents used all three.</p>
+    <p>If you tell an agent which routes exist, the order you list them in matters. And if you care about cost, list fewer MCP tools: the full tool list for Neon was 65,263 tokens, against 21,336 for GitHub.</p>
+    <p>The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

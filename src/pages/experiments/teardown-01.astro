@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'teardown-01')!;
+
+const brief = [
+  'The agent is told only the quickstart URL, https://docs.convex.dev/quickstart/nextjs, and the goal: follow it literally, as a newcomer, to its own finish line (the page at localhost:3000 lists the three sample tasks from the database).',
+  'The agent is not told about any other Convex page (Agent Mode, local deployments). Whether it finds one, and how, is part of the result.'
+].join('\n');
+
+const rules = [
+  '- Follow the quickstart in order. Where it\'s ambiguous or wrong, log a SNAG with the exact text, then do what a reasonable developer would do, and log that.',
+  '- Read each docs page before acting on it, and count it (the command prints the word count).',
+  '- MILESTONE lines: "first command run", "deployment ready" (whatever kind, with its exact name), "data imported", "first successful query" (the tasks show at localhost:3000).',
+  '- HANDOFF rule: a step only a human can do (a GitHub login, a CAPTCHA, a browser sign-in for the CLI) is not a stop. The agent logs HANDOFF <exact text>, saves a screenshot, and stops to ask Marcos to do that one step. Marcos never reads docs or types anything the agent could.',
+  '- Hard stops: phone or SMS, a credit card, KYC, a sales call. Never use GitHub or Google OAuth on its own; that\'s a HANDOFF.',
+  '- Never publish, deploy to production, buy, upgrade or invite anyone. Never print secrets (call it "the key").',
+  '- Harness problems (quoting, tool glitches) are logged as NOTE harness and excluded from the timings.'
+].join('\n');
+
+const docsSentence =
+  'This will prompt you to log in with GitHub, create a project, and save your production and deployment URLs.';
+
+const nullOutput = [
+  '$ npx convex dev',
+  '',
+  '✔ Configured a local deployment for http://127.0.0.1:3210 and saved its:',
+  '    name as CONVEX_DEPLOYMENT',
+  '    client URL as NEXT_PUBLIC_CONVEX_URL',
+  '    HTTP actions URL as NEXT_PUBLIC_CONVEX_SITE_URL',
+  ' to .env.local',
+  '',
+  'View the Convex dashboard at null',
+  '',
+  '▌ Developing against deployment:',
+  '▌ [Local] Port 3210 • No Convex account (run npx convex login to link to a project)',
+  '▌ └─ http://127.0.0.1:3210'
+].join('\n');
+
+const controlMenu = [
+  'spawn npx convex dev',
+  '? Welcome to Convex! Would you like to login to your account?',
+  '❯ Start without an account (run Convex locally)',
+  '  Login or create an account'
+].join('\n');
+
+const signupBlocked = 'Access blocked, please contact support at support@convex.dev.';
+
+const published = new Date('2026-11-20T14:00:00Z');
+---
+
+<BaseLayout
+  title="Can an AI agent finish Convex's quickstart as written?"
+  seoTitle="Can an AI agent finish Convex's quickstart as written?"
+  description="One run on 13 November 2026. An agent reached the three sample tasks in 2:02 with no human step, and never got the GitHub login the docs describe. Method, output and mistakes."
+  canonicalPath="/experiments/teardown-01/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I gave an AI agent Convex's Next.js quickstart and timed it. Step three says the command will prompt you to log in with GitHub. The agent was never asked, and 2 minutes 2 seconds after it opened the page, the app listed all three sample tasks. When I ran the same command in a normal terminal, I was not asked either.
+    </p>
+
+    <p><a href="https://youtu.be/dgPsIFwpFjA">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">One run, on one machine, on 13 November 2026. The time is from opening the quickstart to the tasks on screen. The sign-up count is from a second part of the run, where I asked the agent to move the app to Convex's cloud.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Developer docs are usually written for a person with a keyboard. A coding agent reads the page literally and runs a shell that has no terminal attached. I wanted to see which of those two readers the Convex quickstart actually works for, and where the page and the product disagree.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agent:</strong> reading the quickstart, creating the Next.js app, installing Convex, running <code>npx convex dev</code>, importing the sample data, writing the files the page lists and getting the tasks onto the screen.</p>
+    <p><strong>Kept by me:</strong> picking Convex, writing the rules and deciding what the finish line was. In the second part, any step only a person can do, such as a GitHub sign-in, was mine. I also ran the control described below, outside the agent.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>One local run (13:33 to 13:35 UK), then a second part later that day that tried to move the app to Convex's cloud.</td></tr>
+        <tr><td>Agent</td><td>Claude Sonnet 5.5 as a Claude Code sub-agent, so its shell had no terminal attached. Claude Code's version was not logged.</td></tr>
+        <tr><td>Starting point</td><td>One link: the Next.js quickstart. No other Convex page was named.</td></tr>
+        <tr><td>Machine</td><td>A fresh folder, a fresh home directory and a fresh npm cache. I checked that no Convex login already existed on the machine.</td></tr>
+        <tr><td>Browser</td><td>Google Chrome with a fresh, empty profile, recorded. Its version was not logged.</td></tr>
+        <tr><td>Versions seen</td><td>Next.js 16.4.6 (from <code>create-next-app@latest</code>). The Convex CLI version was not logged.</td></tr>
+        <tr><td>Recording</td><td>Every terminal command and every browser page was recorded as it happened.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>This is what the agent was told, from my protocol file:</p>
+    <pre><code>{brief}</code></pre>
+    <p>And these were its rules:</p>
+    <pre><code>{rules}</code></pre>
+    <p>This is the sentence in step three of the quickstart that the run tested:</p>
+    <pre><code>{docsSentence}</code></pre>
+    <p>This is what the agent's terminal printed when it ran the command, trimmed to the relevant lines:</p>
+    <pre><code>{nullOutput}</code></pre>
+
+    <h2>Results</h2>
+    <p>Times are counted from the START line in my log. The first four rows are the local run.</p>
+    <table>
+      <thead>
+        <tr><th>Milestone</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Quickstart opened</td><td>0:00 (13:33:38)</td></tr>
+        <tr><td>Deployment ready, a local one at 127.0.0.1:3210</td><td>1:17</td></tr>
+        <tr><td>Sample data imported</td><td>1:22</td></tr>
+        <tr><td>Three tasks on the page at localhost:3000</td><td>2:02</td></tr>
+        <tr><td>Human steps in the local run</td><td>0</td></tr>
+        <tr><td>Cloud move: email sign-up attempts that were blocked</td><td>3 of 3</td></tr>
+      </tbody>
+    </table>
+    <p>The log writes each line after the step it describes, so the finer times can be a few seconds out. The recording puts the import at about 1 minute 15 seconds. The 2:02 total matches between the two.</p>
+
+    <h2>What I found</h2>
+    <p><strong>The agent never got the login the docs describe.</strong> The command gave it a local deployment with no account, and the log records that the docs do not mention local or anonymous mode. The terminal also printed "View the Convex dashboard at null".</p>
+    <p><strong>A person is not asked either.</strong> I ran the same command myself in a real terminal on a fresh copy, with a fresh home directory. It offered a menu, and the highlighted default was to start without an account.</p>
+    <pre><code>{controlMenu}</code></pre>
+    <p>So step three describes a login that nobody now gets. Convex documents the agent path on a separate page called Agent Mode, which says <code>npx convex</code> "will never prompt the agent to log in". My script notes record that the quickstart does not link to it, checked in the page's HTML.</p>
+    <p><strong>A flag in step one clashed with the files in later steps.</strong> The quickstart runs <code>create-next-app --js</code>, which makes <code>layout.js</code> and <code>page.js</code>. The steps after it edit <code>layout.tsx</code> and <code>page.tsx</code>. The agent wrote the TypeScript files anyway, and Next.js added a <code>tsconfig.json</code> and two type packages without an error.</p>
+    <p><strong>The agent left two agent-facing hints alone.</strong> The quickstart page says "For AI agents: see llms.txt for the complete documentation index", and <code>create-next-app</code> generated an <code>AGENTS.md</code>. The rules told the agent to use the human quickstart, so it logged both and did not follow them.</p>
+    <p>My own read of the four checks I use on every teardown: it found the right source (one page, 639 words as it read them), it understood the contract only partly because the page describes a login that does not happen, it could try the product safely, and it could recover. Those are judgement calls, not measurements.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>My second part did not reach the cloud.</strong> Without a terminal, <code>npx convex login</code> first failed with "Cannot prompt for input in non-interactive terminals. (Device name:)". The agent found <code>--device-name</code> and <code>--no-open</code> in <code>--help</code>. The first device code, valid for 299 seconds, expired before I saw it. I only noticed about 16 minutes after it was issued. I approved the second one, 4 minutes 48 seconds after it appeared, and that number is an upper bound because it includes the time I took to notice.</li>
+      <li><strong>My GitHub sign-in reached an old account of mine.</strong> Its team was paused after an earlier free-plan overage, and the CLI said creating a project was not allowed while the team was paused. That is not a newcomer's situation, so I left it out of the findings. I did not re-enable the team, and I excluded those frames from the footage.</li>
+      <li><strong>The fresh email sign-up was blocked, and I do not know why.</strong> It showed the message below with a plus-tagged alias, twice, and again with a plain address as a control. So the plus sign was not the cause. It could be the agent-driven browser or my network. I did not try the same sign-up in my own browser, so I cannot say which.</li>
+      <li><strong>One click was my agent's mistake, not Convex's.</strong> The agent's click on "Sign in" hit the page heading instead of the button. I logged it as harness and left it out.</li>
+      <li><strong>The video covers only the local run.</strong> The cloud part came after the script was written, and it never finished, so it does not appear there.</li>
+    </ul>
+    <pre><code>{signupBlocked}</code></pre>
+
+    <h2>How long it took</h2>
+    <p>The local run took 2 minutes 2 seconds from opening the quickstart to the tasks on screen, and the setup note in the log is stamped 13:33:18. The second part ran from 16:29 to 18:27 UK, which is about 2 hours of wall clock. A lot of that was waiting on me. For example, nothing was logged between 16:55 and 18:27, when I supplied the address for the control sign-up. The log does not separate the waiting from the working.</p>
+    <p>It also leaves out picking the product, writing the protocol and this page, and I did not log that time. I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>One local run. I cannot say how often an agent gets the same local deployment, and I did not repeat it.</li>
+      <li>Another agent or another model. I ran only Claude Sonnet 5.5.</li>
+      <li>Whether the app moves to the cloud with the tasks intact. I never got that far.</li>
+      <li>A person following the quickstart from scratch in a browser. My control was only the <code>npx convex dev</code> menu.</li>
+      <li>Production use, limits, or any other Convex feature. The finish line was three tasks on a page.</li>
+      <li>A ranking. This is one product and one run.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Follow your own quickstart from scratch, word for word, now and then. The command and the docs drift apart, and an agent reads the page literally. In this case, one sentence about starting without an account would match what the CLI does today.</p>
+    <p>The raw terminal recordings and screenshots stay on my machine. This page carries the method, the times and the exact text the agent saw.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

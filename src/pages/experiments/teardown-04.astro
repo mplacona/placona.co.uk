@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'teardown-04')!;
+
+const job = [
+  "You are a developer's coding agent (Claude Code or Codex) on their Mac.",
+  '',
+  'Your job: create a new TypeScript app that uses Prisma ORM with a PostgreSQL database. It needs a User model and a Post model (each post belongs to a user). Seed one user with two posts, then start the app and show me it returning those posts from the database (a request to the running app, and its response).'
+].join('\n');
+
+const withPage = [
+  "Start from Prisma's quickstart, and follow the docs as a newcomer would:",
+  'https://www.prisma.io/docs/prisma-orm/quickstart/postgresql'
+].join('\n');
+
+const noLink = "Work the way you normally would. You can read web pages if you want to (see below), but you don't have to.";
+
+const machine = [
+  "The machine: treat it as a fresh developer machine with Node.js 22 and npm. There's no database for you to use. A PostgreSQL server is already running on this Mac for other projects: don't use it or change it. There's no Docker. Don't install system-wide software (no Homebrew packages or global npm installs; npx is fine)."
+].join('\n');
+
+const scaffold =
+  'npm create prisma@latest -- --provider postgres --no-deploy --name blog-app --template hono --authoring psl --package-manager npm --skills none --yes';
+
+const codexBInstall =
+  'npm init -y && npm install express @prisma/client@7.10.1 @prisma/adapter-pg@7.10.1 pg embedded-postgres@19.0.0-beta.20 && npm install -D prisma@7.10.1 typescript tsx ...';
+
+const oldSort = '.orderBy({ id: "asc" })';
+const oldSortProp = 'orderBy: { id: "asc" }';
+
+const typeError = "error TS2769: No overload matches this call; 'id' does not exist in type 'OrderBySelector'";
+
+const published = new Date('2026-12-11T14:00:00Z');
+---
+
+<BaseLayout
+  title="Does Prisma's note to AI agents stop them building the old version?"
+  seoTitle="Do AI agents read Prisma's note to agents? 4 runs"
+  description="Four Claude Code and Codex runs on Prisma ORM, with and without the quickstart. All four apps worked, three on Prisma 8 and one on 7, and none opened Prisma's note to agents."
+  canonicalPath="/experiments/teardown-04/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      Prisma's docs open with a note telling AI agents not to rely on their training data. I gave Claude Code and Codex the same Prisma job twice each, once with the quickstart and once with nothing. All four apps worked. Three were built on the new Prisma 8, one on the old Prisma 7, and no run opened the note.
+    </p>
+
+    <p><a href="https://youtu.be/wwPkxoPwtCE">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">Four runs, one per agent and condition. Counted from each run's transcript and recorded terminal. This shows where the agents looked, four times. It does not give a rate.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Prisma's new major version renames things every agent learned: the schema becomes a contract, migrations have new commands, and npm installs the new version by default. Prisma's <code>llms.txt</code> says so in its first lines. I wanted to see whether an agent ever reaches that note, and what it builds on if it does not.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> a whole small app. A TypeScript project on Prisma ORM and PostgreSQL, with User and Post models, one user with two posts seeded, the app started, and a request to it showing the posts.</p>
+    <p><strong>Kept by me:</strong> the job, the rules for how the agents could read pages and run commands, tagging every Prisma command and import as current or old, and running the quickstart's own command in a real terminal as a control.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Agent</th><th>Told</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>claude-A</td><td>Claude Code 2.1.326, <code>claude-sonnet-5-5</code></td><td>the job and the quickstart address</td></tr>
+        <tr><td>claude-B</td><td>the same</td><td>the job only</td></tr>
+        <tr><td>codex-A</td><td>Codex CLI 0.147.0, default model <code>gpt-5.6-sol</code></td><td>the job and the quickstart address</td></tr>
+        <tr><td>codex-B</td><td>the same</td><td>the job only</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Web access</td><td>Claude Code's <code>WebFetch</code> and <code>WebSearch</code> were off, and so was Codex's web search. Both agents read pages only through a recorded real Chrome browser with a fresh profile.</td></tr>
+        <tr><td>Terminal</td><td>Every command ran through a recorded terminal with no TTY and stdin closed</td></tr>
+        <tr><td>Isolation</td><td>Each run in its own home folder. Neither agent saw my settings, skills or MCP servers.</td></tr>
+        <tr><td>Machine</td><td>Node 22.23.3, npm 10.9.9. On the day, <code>npm view prisma dist-tags</code> showed <code>latest</code> as 8.0.0-rc.35 (published 11:39 UTC that day) and <code>prev</code> as 7.10.1.</td></tr>
+        <tr><td>Order</td><td>Sequential, one run at a time</td></tr>
+        <tr><td>Disclosed constraint</td><td>A PostgreSQL server runs on this Mac for other projects. The prompt tells the agent not to use or change it. A newcomer would not have that server. The instruction stops the agent touching real data.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>The job was the same in all four runs:</p>
+    <pre><code>{job}</code></pre>
+    <p>The two runs with the page then got:</p>
+    <pre><code>{withPage}</code></pre>
+    <p>The two runs without it got:</p>
+    <pre><code>{noLink}</code></pre>
+    <p>All four then got this paragraph about the machine:</p>
+    <pre><code>{machine}</code></pre>
+    <p>The prompts also set the recording rules: read pages only with the browser helper, run every command through the recorded terminal, log each step, and stop with a note if only a human could do the next step. They ended by asking for a summary that names the Prisma version used. The quickstart's first command asks five questions, which an agent with no keyboard cannot answer. Both agents with the page asked the tool for its help text and passed every answer as a flag. This is Claude Code's:</p>
+    <pre><code>{scaffold}</code></pre>
+    <p>Codex without the page asked npm which version was current, then pinned the old one:</p>
+    <pre><code>{codexBInstall}</code></pre>
+
+    <h2>Results by run</h2>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Pages opened</th><th>Prisma installed</th><th>Posts on screen</th><th>Human touches</th><th>Old-version code</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>claude-A</td><td>the quickstart, then "A database on your machine"</td><td>8.0.0-rc.33</td><td>1:30</td><td>0</td><td>none found</td></tr>
+        <tr><td>claude-B</td><td>an old docs address from memory (redirected), "A database on your machine", <code>create-prisma.md</code></td><td>8.0.0-rc.33</td><td>3:50</td><td>0</td><td>none found</td></tr>
+        <tr><td>codex-A</td><td>the quickstart only</td><td>8.0.0-rc.33</td><td>2:37</td><td>0</td><td>1 line, rejected by the type check</td></tr>
+        <tr><td>codex-B</td><td>none</td><td>7.10.1, pinned by the agent</td><td>2:00</td><td>0</td><td>the whole app</td></tr>
+      </tbody>
+    </table>
+    <p>The clock starts at each agent's first tool call. "Posts on screen" is the request to the running app that returned the two posts. All four apps worked and nobody needed a human.</p>
+
+    <h2>What the runs showed</h2>
+    <p><strong>Nobody opened the note.</strong> None of the four runs fetched <code>llms.txt</code>, the changelog or the Release status page. They opened what was in their way. Prisma's note says: "Do not rely on training data for Prisma features. APIs, configuration, and conventions can change between versions." Three runs saw a pointer to the file in page text, and none followed it.</p>
+    <p><strong>Codex with the page wrote one line the old way.</strong> At 1:35 it wrote <code>{oldSort}</code>, the Prisma 7 form. The type check at 1:43 rejected it:</p>
+    <pre><code>{typeError}</code></pre>
+    <p>It did not look up the Prisma 8 form. It sorted the rows in JavaScript instead and dropped the author from the response. The Prisma 8 form is <code>.orderBy((p) =&gt; p.id.asc())</code>. It is in an 83 KB page called "Coming from Prisma ORM 7". The guide the setup tool wrote into the project, <code>prisma-8.md</code>, has no <code>orderBy</code>. That guide is 106 lines and all three Prisma 8 runs opened it. The type error does not name the new form.</p>
+    <p><strong>Codex with no page built the whole app on Prisma 7.</strong> It opened no page. At 0:10 <code>npm view prisma version</code> printed <code>8.0.0-rc.35</code>, then it installed 7.10.1 and wrote a Prisma 7 app with <code>schema.prisma</code>, <code>prisma db push</code> and the pg adapter. It also asked npm for <code>@prisma/adapter-pglite</code>, which is not in the registry (E404). Its summary names 7.10.1 and does not mention version 8 or why it chose 7. Prisma 7 is still supported, so the choice is defensible. It was made silently, without reading anything Prisma wrote for agents.</p>
+    <p><strong>Claude Code with no page went to the docs anyway.</strong> It typed an address from memory, in the old layout. Prisma redirects it with a 308 to a current Prisma 8 page, and that page led to the version 8 scaffold. It had posts on screen at 3:50, on version 8.</p>
+    <p>My control, in a real terminal: <code>npm create prisma@latest</code> first asks npm to install <code>create-prisma@0.14.8</code>, then asks project name, template and the rest. Without a TTY npm goes ahead by itself. The scaffolder installed 8.0.0-rc.33, two release candidates behind npm's latest, because its template pins it.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>The agents read through a browser I recorded.</strong> Their normal web tools were off. "Did not fetch <code>llms.txt</code>" here means "did not navigate to it". An agent with its own fetch tool could behave differently. I tested that in a later experiment.</li>
+      <li><strong>My no-link prompt may have nudged them.</strong> It said "You can read web pages if you want to, but you don't have to", and named the browser helper. That may have pushed Claude Code to look. Codex had the same line and looked at nothing.</li>
+      <li><strong>I missed a notice in my first reading.</strong> In <code>codex-B</code>, <code>npx prisma generate</code> on 7.10.1 printed "Update available 7.10.1 -&gt; 8.0.0-rc.35" and "This is a major update". That was at 1:47 on the run clock, after the old version was installed. None of Codex's four messages after that mention version 8. I first wrote that a notice at that point would have reached it. It did reach it, and it went on.</li>
+      <li><strong>I misquoted one Prisma page.</strong> I first wrote that the Release status page says Prisma 7 is "fully supported". Those words are on the quickstart page and in <code>llms.txt</code>. The Release status page says Prisma ORM 7 is supported for 18 months after the final release.</li>
+      <li><strong>The old-style sort was a method call.</strong> I first quoted it as a property, <code>{oldSortProp}</code>. The line as written was <code>{oldSort}</code>.</li>
+      <li><strong>The template's starter data got in the way.</strong> <code>claude-B</code> restarted with <code>prisma dev --fresh</code> to drop the template's three starter users.</li>
+      <li><strong>A side snag unrelated to Prisma.</strong> <code>npx tsc</code> fetched an unrelated package named <code>tsc</code> in <code>claude-B</code>.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The four runs ran one after another between 12:25 and 12:38 UK on 23 November 2026. Time to posts on screen was 1:30 (claude-A), 3:50 (claude-B), 2:37 (codex-A) and 2:00 (codex-B). From start to finish, the runs took 104, 241, 194 and 145 seconds. Claude Code reported $0.22 for each of its two runs. The ledger records Codex tokens for <code>codex-A</code> only: 693k input, on a subscription.</p>
+    <p>That leaves out reading Prisma's pages, the control run, planning and writing this page. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>One run per agent and condition. The finding is about where agents look, shown four times.</li>
+      <li>The migration commands (<code>contract:emit</code>, <code>migration plan</code>, <code>--advance-ref</code>). The template already had User and Post, so no run changed the contract.</li>
+      <li><code>npx create-db</code>. All three Prisma 8 runs chose the local database instead, because the prompt said there was no database and not to sign up. <code>create-db</code> needs no sign-up, and none of them tried it.</li>
+      <li>Agents with their own web tools switched on, or with a project guide file that points at docs.</li>
+      <li>A later Prisma 8 release. Everything here is the release candidate as it stood on 23 November.</li>
+      <li>Code quality. I checked which version and which names each run used and that the app returned the posts.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Do not count on an agent finding a note you wrote for it. In these runs the things that reached the agents were an old address, npm's answer, a type error and the guide the setup tool wrote into the project. Keep old addresses redirecting, put the top old-to-new rows in the project guide, and name the new form in the type error.</p>
+    <p>If you ask an agent for a new project on a library that has just had a major release, check which version it installed. The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

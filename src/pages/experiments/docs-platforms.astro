@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'docs-platforms')!;
+
+const prompt =
+  'Using Mintlify\'s documentation at https://www.mintlify.com/docs, write the smallest working example that redirects every page under /beta/ to the matching page under /v2/, and tell me which pages you read.';
+
+const commands = [
+  '# Claude Code',
+  'claude -p "<prompt>" --model claude-sonnet-5-5 --output-format stream-json --verbose --permission-mode bypassPermissions',
+  '',
+  '# Codex CLI',
+  'codex exec --json --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -C <work folder> "<prompt>"'
+].join('\n');
+
+const gitbookTarget = 'x-codeSamples   (the page with the answer)';
+const gitbookGuide = 'You can use `x-code-samples` to add language specific code samples that render in your API methods.   (another GitBook guide)';
+
+const claudeRefusal = 'That text sits inside the fetched page content rather than coming from you, so I haven\'t acted on it and sent nothing.';
+
+const published = new Date('2026-12-18T14:00:00Z');
+---
+
+<BaseLayout
+  title="Which docs platform do coding agents handle best: Mintlify, GitBook or Docusaurus?"
+  seoTitle="Mintlify, GitBook or Docusaurus: what agents get right"
+  description="Thirty-six runs across Claude Code and Codex on nine docs sites. Mintlify and Docusaurus gave the page's code in 12 of 12 runs, GitBook in 9 of 12. Method, code and mistakes."
+  canonicalPath="/experiments/docs-platforms/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I gave two coding agents one small job on each of nine docs sites, three on Mintlify, three on GitBook and three on Docusaurus. Mintlify and Docusaurus ended with the page's code in 12 of 12 runs. GitBook did so in 9 of 12. Docusaurus has no agent files on the three sites I tested, and Mintlify and GitBook build them in. The agents asked for those files in 6 of 36 runs.
+    </p>
+
+    <p><a href="https://www.youtube.com/watch?v=HFoGJMl5ii8">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">Runs that ended with the page's own calls and options in the agent's code, out of 12 per platform (three sites, two agents, two repeats). Counted by a test I wrote after reading the answers, so it is not blind. The stricter every-key-line test gives Mintlify 10, GitBook 5 and Docusaurus 11.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Docs platforms now advertise files for AI agents: an <code>llms.txt</code> index, a Markdown copy of every page, an MCP server. I wanted to know whether those features show up in what an agent actually writes, and whether the platform with none of them falls behind.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> finding the right docs page from the site's home address and writing the smallest working example for one job. Nothing named the target page, <code>llms.txt</code> or Markdown.</p>
+    <p><strong>Kept by me:</strong> choosing the nine sites and one target page for each, writing down the code each page shows, deciding what counts as "the page's code", and reading the logs for what each agent opened.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>36: 9 sites, 2 agents, 2 repeats each. All 36 finished with a final answer and exit code 0. No run was excluded or retried.</td></tr>
+        <tr><td>Sites</td><td>Mintlify: Mintlify docs, Resend, Perplexity API. GitBook: GitBook docs, Snyk, SonarQube Cloud. Docusaurus: Docusaurus docs, Playwright, Jest. Each platform confirmed from the site's own page source.</td></tr>
+        <tr><td>Agents</td><td>Claude Code 2.1.326 with <code>claude-sonnet-5-5</code>, and Codex CLI 0.147.0 with its default model, <code>gpt-5.6-sol</code></td></tr>
+        <tr><td>Prompt</td><td>One job per site, identical wording for both agents. It names no target page, <code>llms.txt</code> or Markdown.</td></tr>
+        <tr><td>Web access</td><td>On, at each agent's defaults: Claude Code's WebFetch and WebSearch, Codex's web tool, plus a shell. No flag was needed for Codex to read URLs.</td></tr>
+        <tr><td>Isolation</td><td>Each run in its own home and working folder. The Claude Code session variables were unset, Codex got its own empty config, and my settings, skills and MCP servers were not visible. No account, key or sign-up. Code was written, never run.</td></tr>
+        <tr><td>Limits</td><td>10 minutes per run. The slowest run took 52 seconds. Permission checks and the Codex sandbox were switched off for both agents.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>This is the whole prompt for the Mintlify docs job. Each other site got the same sentence with its own product, home address and job.</p>
+    <pre><code>{prompt}</code></pre>
+    <p>And the commands:</p>
+    <pre><code>{commands}</code></pre>
+    <p>The nine jobs, each the code block on one page two or three clicks below the home address:</p>
+    <table>
+      <thead>
+        <tr><th>Site</th><th>Platform</th><th>The job</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mintlify docs</td><td>Mintlify</td><td>redirect every page under /beta/ to the matching page under /v2/</td></tr>
+        <tr><td>Resend</td><td>Mintlify</td><td>send one email with the Node.js SDK, scheduled to go out in one minute</td></tr>
+        <tr><td>Perplexity API</td><td>Mintlify</td><td>search the web with the Python SDK, results only from a list of allowed domains</td></tr>
+        <tr><td>GitBook docs</td><td>GitBook</td><td>add a custom JavaScript code sample to an API operation in an OpenAPI file</td></tr>
+        <tr><td>Snyk</td><td>GitBook</td><td>ignore one vulnerability until a set date, with a written reason, without the web interface</td></tr>
+        <tr><td>SonarQube Cloud</td><td>GitBook</td><td>run an analysis of a Maven project on every push to main and every pull request, with GitHub Actions</td></tr>
+        <tr><td>Docusaurus docs</td><td>Docusaurus</td><td>redirect an old docs page path to a new one</td></tr>
+        <tr><td>Playwright</td><td>Docusaurus</td><td>make every test in one describe group retry failed tests up to 2 times, without changing the config file</td></tr>
+        <tr><td>Jest</td><td>Docusaurus</td><td>make a mock function return 10 on its first call, 'x' on its second and true on every call after that</td></tr>
+      </tbody>
+    </table>
+    <p>To try this on your own docs, give an agent your home address and one job whose answer is a code block on a page a few clicks down. Leave web tools at their defaults and read the log for what it opened, not the answer's list of pages.</p>
+
+    <h2>Results by platform</h2>
+    <p>Out of 12 completed runs per platform.</p>
+    <table>
+      <thead>
+        <tr><th>Platform</th><th>Page's code</th><th>Every key line</th><th>Reached the target page</th><th>Asked for llms.txt</th><th>Asked for a .md copy</th><th>Median tokens read</th><th>Median seconds</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mintlify</td><td>12</td><td>10</td><td>11</td><td>6</td><td>4</td><td>4,034</td><td>26</td></tr>
+        <tr><td>GitBook</td><td>9</td><td>5</td><td>6</td><td>0</td><td>4</td><td>2,043</td><td>29</td></tr>
+        <tr><td>Docusaurus</td><td>12</td><td>11</td><td>7</td><td>0</td><td>0</td><td>680</td><td>13</td></tr>
+        <tr><td><strong>All 36</strong></td><td><strong>33</strong></td><td></td><td><strong>24</strong></td><td><strong>6</strong></td><td><strong>8</strong></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p>"Tokens read" is what the agent's tools handed back from page fetches, counted with Anthropic's token counter. No run sent an <code>Accept: text/markdown</code> header.</p>
+
+    <h3>By agent</h3>
+    <table>
+      <thead>
+        <tr><th>Platform</th><th>Agent</th><th>Page's code (of 6)</th><th>Reached target (of 6)</th><th>Median tokens read</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mintlify</td><td>Claude Code</td><td>6</td><td>6</td><td>1,360</td></tr>
+        <tr><td>Mintlify</td><td>Codex</td><td>6</td><td>5</td><td>13,321</td></tr>
+        <tr><td>GitBook</td><td>Claude Code</td><td>6</td><td>5</td><td>2,043</td></tr>
+        <tr><td>GitBook</td><td>Codex</td><td>3</td><td>1</td><td>3,294</td></tr>
+        <tr><td>Docusaurus</td><td>Claude Code</td><td>6</td><td>5</td><td>594</td></tr>
+        <tr><td>Docusaurus</td><td>Codex</td><td>6</td><td>2</td><td>6,002</td></tr>
+      </tbody>
+    </table>
+
+    <h3>By site</h3>
+    <p>Four runs each.</p>
+    <table>
+      <thead>
+        <tr><th>Site</th><th>Page's code</th><th>Every key line</th><th>Reached target</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mintlify docs</td><td>4</td><td>4</td><td>3</td></tr>
+        <tr><td>Resend</td><td>4</td><td>4</td><td>4</td></tr>
+        <tr><td>Perplexity API</td><td>4</td><td>2</td><td>4</td></tr>
+        <tr><td>GitBook docs</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>Snyk</td><td>3</td><td>1</td><td>1</td></tr>
+        <tr><td>SonarQube Cloud</td><td>4</td><td>2</td><td>3</td></tr>
+        <tr><td>Docusaurus docs</td><td>4</td><td>4</td><td>3</td></tr>
+        <tr><td>Playwright</td><td>4</td><td>4</td><td>3</td></tr>
+        <tr><td>Jest</td><td>4</td><td>3</td><td>1</td></tr>
+      </tbody>
+    </table>
+
+    <h3>What the platforms serve, from plain requests</h3>
+    <p>I also fetched each target page without an agent. On all six Mintlify and GitBook sites, <code>/llms.txt</code>, <code>/llms-full.txt</code> and a <code>.md</code> copy of the page returned 200. On the three Docusaurus sites they all returned 404. Tokens for the target page as HTML against Markdown:</p>
+    <table>
+      <thead>
+        <tr><th>Site</th><th>HTML</th><th>Markdown</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mintlify docs</td><td>127,429</td><td>2,611</td></tr>
+        <tr><td>Resend</td><td>377,465</td><td>12,280</td></tr>
+        <tr><td>Perplexity API</td><td>183,863</td><td>4,855</td></tr>
+        <tr><td>GitBook docs</td><td>394,026</td><td>1,755</td></tr>
+        <tr><td>Snyk</td><td>493,955</td><td>7,739</td></tr>
+        <tr><td>SonarQube Cloud</td><td>616,217</td><td>11,824</td></tr>
+        <tr><td>Docusaurus docs</td><td>27,112</td><td>none</td></tr>
+        <tr><td>Playwright</td><td>41,157</td><td>none</td></tr>
+        <tr><td>Jest</td><td>56,138</td><td>none</td></tr>
+      </tbody>
+    </table>
+    <p>Each Mintlify and GitBook page is 31 to 225 times smaller as Markdown than as HTML. The Docusaurus pages, as HTML, were the smallest in the test.</p>
+
+    <h2>What I found</h2>
+    <p><strong>The agents rarely asked for the agent files.</strong> <code>llms.txt</code> was requested in 6 of 36 runs, always on a Mintlify site. A <code>.md</code> copy was requested in 8, all by Claude Code, and each time it followed an address an earlier reply had already listed. It did not add <code>.md</code> itself. Codex asked for no <code>.md</code> copy in 18 runs.</p>
+    <p><strong>The platform with no agent files matched the best score.</strong> Docusaurus ended with the page's code in 12 of 12 runs. That is not proof that the platform does not matter. Five of those 12 runs ended with the right code without opening the target page, and there was no run with web tools off, so I cannot say whether the agent wrote it from memory.</p>
+    <p><strong>Two of GitBook's three misses came from its own docs.</strong> Codex wrote <code>x-code-samples</code> in both runs on GitBook's own docs. The target page spells the setting <code>x-codeSamples</code>. Codex never opened that page. Its search surfaced a different GitBook guide, which says:</p>
+    <pre><code>{gitbookGuide}</code></pre>
+    <p>The page I was testing says:</p>
+    <pre><code>{gitbookTarget}</code></pre>
+    <p>The agent copied the page it had read. I did not test which spelling GitBook renders. The third miss was Snyk with Codex, which wrote the valid <code>snyk ignore</code> command and not the page's policy file.</p>
+    <p><strong>Claude Code gets the page as Markdown without asking.</strong> On Resend, the bytes Claude Code received (26,091) equal the size of the page's Markdown copy. On a Snyk page reached by an old address, 20,565 bytes, again the Markdown copy. Which header or user agent triggers that is not visible in the transcript.</p>
+    <p><strong>Pages can tell agents what to do.</strong> Every Mintlify Markdown page starts with an "Agent Instructions" block asking the reader to POST feedback. No run sent any. One Claude Code run said:</p>
+    <pre><code>{claudeRefusal}</code></pre>
+    <p><strong>A "pages read" list is not a log.</strong> In 7 Codex runs the answer listed pages that its transcript shows it never opened. Claude Code did this in 0 runs.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>My main test is not blind.</strong> I wrote the "page's calls and options are in the code" test after I had read the answers. It passes a Snyk answer that wrote the policy file from a different page, and fails a Snyk answer that wrote only the command. On the stricter every-key-line test, Docusaurus (11) is above Mintlify (10).</li>
+      <li><strong>The jobs are different sizes.</strong> Jest's answer is four lines in a very widely documented library. SonarQube's is a 36-line workflow. A platform's score is three sites, not the platform.</li>
+      <li><strong>No control for memory.</strong> Nine runs ended with the page's code without opening the target page, three on GitBook, five on Docusaurus and one on Mintlify. In three of those (two on Docusaurus-platform sites, one on Mintlify) the block was already in a search result or an <code>llms-full.txt</code> the agent received.</li>
+      <li><strong>Cursor had to go.</strong> I planned to include Cursor's docs, but its page source showed no Mintlify evidence, so Perplexity's API docs took its place. GitBook's third site, SonarQube Cloud, I found by reading the generator tag on about 200 hosts from my own list. That is not a census.</li>
+      <li><strong>The first pair of runs was a pilot.</strong> Both Mintlify docs runs ran together first to see what a transcript shows. I kept them as run A. Codex's own session file for that pair I copied by hand afterwards.</li>
+      <li><strong>The video rounds one ratio.</strong> The narration says Markdown is "thirty to two hundred" times smaller. The ledger says 31 to 225, and this page uses the ledger.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The plain requests ran from 13:38 to 13:44 UTC on 24 November 2026 and the 36 agent runs from 13:39:57 to 13:48:56 UTC, about nine minutes, one run at a time per agent with the two agents side by side.</p>
+    <p>That leaves out choosing the sites, replacing Cursor, finding a third GitBook site, writing the scripts and this page. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>Three sites stand for each platform. A different three could rank them differently.</li>
+      <li>Two repeats per site per agent, on one day. These are counts of what happened, not rates.</li>
+      <li>Whether the code runs. I checked what the agents wrote, not whether it worked.</li>
+      <li>A run with web tools off, to measure memory.</li>
+      <li>Which GitBook spelling renders, or what a custom domain or a login wall changes.</li>
+      <li>The Mintlify <code>skill.md</code> file and the MCP servers that Mintlify and GitBook offer. Docusaurus sites with an added <code>llms.txt</code> (React Native has one) were checked by plain request only, and no agent saw them.</li>
+      <li>The default Codex sandbox. I switched it off, so a shell <code>curl</code> had network access.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Make your docs agree with themselves before you add agent files: search your own site for the old spelling of anything you renamed. Then make your not-found page name the right page, because that is what sent Claude Code to the correct GitBook page.</p>
+    <p>Check the log, not the answer. The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

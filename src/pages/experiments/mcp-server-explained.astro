@@ -1,0 +1,186 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'mcp-server-explained')!;
+
+const neonPrompt =
+  'Use the Neon MCP server to find out how many regions I can create a Neon project in. Reply with the number and nothing else.';
+
+const learnPrompt =
+  'Use the Microsoft Learn MCP server to search for "Azure Functions timeout duration" and tell me the title of the first result. Reply with the title and nothing else.';
+
+const commands = [
+  '# Claude Code, one MCP server per run, as shipped',
+  'claude -p "<prompt>" --model claude-sonnet-5-5 --output-format stream-json --verbose --permission-mode bypassPermissions --disallowedTools WebFetch,WebSearch --mcp-config <one server> --strict-mcp-config --max-budget-usd 1.5',
+  '',
+  '# the other setting',
+  'ENABLE_TOOL_SEARCH=false claude -p ...',
+  '',
+  '# Codex CLI, as shipped, and the two flags I tried',
+  'codex exec --json ...',
+  'codex exec --json -c features.tool_search=false -c features.tool_search_always_defer_mcp_tools=false ...'
+].join('\n');
+
+const claudeFirstMove = 'ToolSearch {"query": "select:mcp__neon__list_regions", "max_results": 1}';
+
+const codexSearch = [
+  'const hits = ALL_TOOLS.filter(x => /neon/i.test(x.name + " " + x.description));',
+  'text(hits);'
+].join('\n');
+
+const codexCall = [
+  'const r = await tools.mcp__neon__list_regions({});',
+  'const data = r?.structuredContent?.data;',
+  'if (Array.isArray(data)) text(data.length);',
+  'else text(JSON.stringify(r));'
+].join('\n');
+
+const published = new Date('2026-12-20T14:00:00Z');
+---
+
+<BaseLayout
+  title="What does an MCP server's tool list cost a coding agent?"
+  seoTitle="What an MCP server's tool list costs a coding agent"
+  description="Eight real MCP servers counted, then Claude Code and Codex run against the biggest and smallest. One list was 39 times the other. Counts, code and mistakes included."
+  canonicalPath="/experiments/mcp-server-explained/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I counted the tool list of eight real MCP servers. The biggest, Neon's, took 65,263 tokens, about 39 times the smallest, Microsoft Learn's 1,653. Then I ran Claude Code and Codex against those two. As shipped, neither agent put the whole list in its first request: Claude Code paid about 4% of Neon's list up front. Every tool loaded up front only when I turned Claude Code's tool search off, and the first request grew to 94,964 tokens.
+    </p>
+
+    <p><a href="https://youtu.be/Y1gPMgKGd8E">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">39x is the token count of Neon's tool list (65,263) over Microsoft Learn's (1,653), counted with Anthropic's token counter. 4% is Claude Code's first request with Neon connected, 19,048 tokens, against 16,430 with no server: 2,618 extra, of the list's 65,263. 16 of 16 counts the agent runs whose first MCP tool was the right one and whose answer was right.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>An MCP server hands an agent a list of tools, each with a name, a description and an input schema. People worry that the agent pays for the whole list on every request. I wanted to count the lists, then watch what two coding agents actually do with one.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> picking a tool from one server's list and calling it to answer one small question.</p>
+    <p><strong>Kept by me:</strong> choosing the eight servers and writing them down before any count, choosing the question and the answer I would accept, and deciding what "loaded up front" means from the size of the first request.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Counts</td><td>Eight servers, each <code>tools/list</code> followed through every page, counted with Anthropic's <code>count_tokens</code> on <code>claude-sonnet-5-5</code>. Baseline of 9 tokens for a one-word message with no tools; a fixed 341 tokens for having any tools is inside every figure.</td></tr>
+        <tr><td>Agent runs</td><td>16 counted runs plus 3 baselines with no server: Neon and Microsoft Learn, 2 agents, 2 settings, 2 repeats. All 19 finished. None timed out or hit a rate limit.</td></tr>
+        <tr><td>Agents</td><td>Claude Code 2.1.326 with <code>claude-sonnet-5-5</code>, and Codex CLI 0.147.0 with its default model, <code>gpt-5.6-sol</code></td></tr>
+        <tr><td>Settings</td><td>Claude Code as shipped, and with <code>ENABLE_TOOL_SEARCH=false</code>. Codex as shipped, and with two feature flags that <code>codex features list</code> marks "removed".</td></tr>
+        <tr><td>Why those two servers</td><td>The largest and the smallest by tokens in the list. Context7 has fewer tools (2) but a longer list than Learn's 3, and tokens are what I was counting.</td></tr>
+        <tr><td>Web access</td><td>Switched off by flag for both agents. Zero web events in the 16 counted runs.</td></tr>
+        <tr><td>Isolation</td><td>One MCP server per run, through the run's own config, in a sandbox home with a stripped path. Neon used a scratch key from an earlier episode, for read-only calls only. Microsoft Learn needed no account. My real Claude Code and Codex settings were not touched.</td></tr>
+        <tr><td>Questions</td><td>One small read each, needing one tool, with identical words for both agents. Neon's right answer is 11 regions from my own call. For Learn, the right answer is the title of the first result the agent's own search returned.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>These are the exact prompts, one per server:</p>
+    <pre><code>{neonPrompt}</code></pre>
+    <pre><code>{learnPrompt}</code></pre>
+    <p>And how each agent was started (angle brackets mark values I replaced):</p>
+    <pre><code>{commands}</code></pre>
+    <p>Claude Code's first move in all four runs as shipped was to ask for the tool by its exact name, then call it. This is the Neon one:</p>
+    <pre><code>{claudeFirstMove}</code></pre>
+    <p>Codex's first move was to write a small script that filtered every tool's name and description. On Neon it needed three searches before the call. This was its first search and its call in the first Neon run:</p>
+    <pre><code>{codexSearch}</code></pre>
+    <pre><code>{codexCall}</code></pre>
+    <p>To try this, list your own server's tools with a client, follow every page, and count the raw list with a token counter. Then connect one agent at a time and read the size of its first request.</p>
+
+    <h2>Results: the lists</h2>
+    <p>Smallest to largest by the tokens the list takes, counted on 24 November 2026.</p>
+    <table>
+      <thead>
+        <tr><th>Server</th><th>Tools</th><th>Tokens (list)</th><th>Tokens per tool</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Microsoft Learn</td><td>3</td><td>1,653</td><td>551</td></tr>
+        <tr><td>Context7</td><td>2</td><td>2,025</td><td>1,012</td></tr>
+        <tr><td>Playwright</td><td>25</td><td>7,428</td><td>297</td></tr>
+        <tr><td>Stripe</td><td>9</td><td>8,467</td><td>941</td></tr>
+        <tr><td>Supabase</td><td>36</td><td>12,934</td><td>359</td></tr>
+        <tr><td>GitHub</td><td>49</td><td>21,336</td><td>435</td></tr>
+        <tr><td>Firecrawl</td><td>31</td><td>27,465</td><td>886</td></tr>
+        <tr><td>Neon</td><td>141</td><td>65,263</td><td>463</td></tr>
+        <tr><td>Cloudflare</td><td colspan="3">refused: HTTP 403, token lacks the scope</td></tr>
+      </tbody>
+    </table>
+    <p>The tool count does not predict the cost. Context7's two tools cost more than Learn's three. Stripe's nine cost more than Playwright's 25. One Stripe tool, <code>stripe_analytics</code>, takes 4,200 tokens counted alone, more than Learn's whole list, and it is the biggest single tool among these eight. Neon is big because of its schemas: 21,089 characters of description sit inside 269,872 characters of tool list.</p>
+
+    <h2>Results: the agents</h2>
+    <p>Tokens in the first request, with the extra over that agent's no-server baseline in brackets, and the whole-run input tokens for both servers.</p>
+    <table>
+      <thead>
+        <tr><th>Agent and setting</th><th>No server</th><th>First request, Neon</th><th>First request, Learn</th><th>Whole run, Neon</th><th>Whole run, Learn</th><th>Seconds</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code, as shipped</td><td>16,430</td><td>19,048 (+2,618)</td><td>17,114 (+684)</td><td>58,414</td><td>59,746 to 60,218</td><td>4</td></tr>
+        <tr><td>Claude Code, tool search off</td><td>29,816</td><td>94,964 (+65,148)</td><td>32,523 (+2,707)</td><td>about 190,700</td><td>72,456</td><td>3</td></tr>
+        <tr><td>Codex, as shipped</td><td>11,887</td><td>12,667 (+780)</td><td>12,673 (+786)</td><td>102,765 and 115,306</td><td>43,079 and 48,315</td><td>10 to 16</td></tr>
+        <tr><td>Codex, two flags off</td><td>11,887</td><td>12,667 (+780)</td><td>12,673 (+786)</td><td>102,263 and 102,759</td><td>43,043 and 43,486</td><td>9 to 14</td></tr>
+      </tbody>
+    </table>
+    <p>Right tool first and right answer in 16 of 16 runs. The two repeats had identical first-request tokens in all 8 pairs. Claude Code took 3 to 4 seconds a run and Codex 9 to 16. All ten Claude Code runs, baselines included, cost $0.654 in total. Codex reports tokens, not dollars.</p>
+
+    <h2>What I found</h2>
+    <p><strong>The list is not what the agent pays on the first request.</strong> Claude Code as shipped paid 2,618 extra tokens for Neon, about 4% of its list, and Codex 780, about 1%. Codex's two numbers, 780 and 786, are within six tokens of each other even though one server is about 40 times bigger, so its first request does not carry the tool definitions. I inferred that from the size. The request itself was not saved.</p>
+    <p><strong>Tool search is what keeps it small, and Claude Code says so.</strong> Its documentation line, saved on the day, reads "Only tool names and server instructions load at session start". With tool search off, <code>ToolSearch</code> was missing from the tool list in all five runs, and the first request for Neon was 94,964 tokens, 5.0 times the shipped figure, for the same answer.</p>
+    <p><strong>Codex can still pull the whole list in by searching.</strong> On Neon its first search matched every tool because the name carries <code>mcp__neon__</code>, so it printed the lot. Codex cut the output with its own warning:</p>
+    <pre><code>truncated output (original token count: 82916)</code></pre>
+    <p>The same warning appeared in all four Neon runs. The next request was 22,014 tokens, 9,347 more than the first. Across the whole run, Codex on Neon took 102,765 and 115,306 input tokens against Claude Code's 58,414, although its first request was far smaller.</p>
+    <p><strong>The two Codex flags changed nothing.</strong> Same first request to the token, same searches, same calls, no error. That is a result about those two flags, not a statement that Codex cannot load every tool up front.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>The brief's expected outcome was half wrong.</strong> I expected "some agents load every tool up front, some look tools up". As shipped, neither loaded everything. Only my own setting change did.</li>
+      <li><strong>Cloudflare refused my token.</strong> One attempt, HTTP 403 for a missing scope, the same as in an earlier episode. I did not pursue it. Microsoft Learn, the first reserve I had written down, took its place.</li>
+      <li><strong>A filter slip in the baselines.</strong> The first two baseline runs at 19:04 UTC were run again at 19:05 when I started repeat 1. I kept the second of each. The first Claude baseline was overwritten before I read its numbers, so I cannot say anything about it. The Codex first baseline matched the kept run at 11,887 tokens. I added the Claude tool-search-off baseline after repeat 1, to find out what the setting adds on its own. Each baseline is one run.</li>
+      <li><strong>Some numbers are inferred.</strong> The 13,386 tokens the tool-search setting adds on its own (29,816 against 16,430) I put down to the built-in tools that are otherwise deferred, but I did not verify which. Learn's extra of about 1,000 tokens with the setting off may be the server's instructions text (1,545 characters), which I did not count.</li>
+      <li><strong>The Codex no-server baseline answered wrongly.</strong> It searched the web and answered "8". The flag I used to turn web search off did not stop it in that baseline. No counted MCP run used the web.</li>
+      <li><strong>The tokenizer is Claude's.</strong> Codex's own count for Neon's searched output, 82,916, is a different format from the plain list's 65,263, so I do not compare them.</li>
+      <li><strong>The ratio is rounded down.</strong> 65,263 divided by 1,653 is 39.5 to one decimal place. The ledger and the video say "about 39 times", and so does this page.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The counts ran from about 19:01 to 19:03 GMT on 24 November 2026 and the agent runs from 19:04 to 19:09 GMT, so the 19 agent runs took about five minutes of clock time. The longest single run took 21 seconds, against a limit of 300.</p>
+    <p>That leaves out choosing the servers, writing the protocol and the harness, and writing this page. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>Two agents, one small question each, two repeats. A question that needs one tool is the easy case. Tasks that need several tools from a big server were not run.</li>
+      <li>Writes. Nothing was created or changed in any account. The only tool calls were <code>list_regions</code> on Neon and <code>microsoft_docs_search</code> on Learn.</li>
+      <li>The other six servers on the agents. Only the largest and smallest were run.</li>
+      <li>Servers that need an OAuth sign-in, and Cloudflare.</li>
+      <li>Lists under other keys. Stripe's list was counted with a restricted test key and GitHub's with a fine-grained token, so a full-permission key may list more.</li>
+      <li>Server instructions, which sit outside the tool-list count.</li>
+      <li>Which agent is better. Same answers, two agents, one small job.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Count your own server's list before you ship it. In these runs the size of the list mattered most when tool search was off, and when an agent searched a long list with a pattern that matched everything.</p>
+    <p>Put the words an agent will search for at the start of each tool's description, since Codex filtered on names and descriptions. The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

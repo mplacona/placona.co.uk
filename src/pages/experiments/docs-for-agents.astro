@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'docs-for-agents')!;
+
+const tail =
+  ' Write it in TypeScript (React). Reply with just the code, in fenced code blocks (one per file if it needs more than one).';
+const task = 'Add sign-in, sign-up and signed-in user controls to the Next.js root layout with Clerk.';
+
+const pagePrompt = [
+  "I'm working from this docs page: https://clerk.com/docs/quickstarts/nextjs",
+  'Read it with your web tool, then: ' + task + tail
+].join('\n');
+
+const mdPrompt = [
+  "I'm working from the Markdown version of this docs page: https://clerk.com/docs/quickstarts/nextjs.md",
+  'Read it with your web tool, then: ' + task + tail
+].join('\n');
+
+const freePrompt = task + tail;
+
+const memoryPrompt = task + tail + " Use the product's current SDK or API from what you already know; don't look anything up.";
+
+const names = ['@clerk/nextjs', 'ClerkProvider', 'when="signed-out"', 'when="signed-in"', 'UserButton'].join('\n');
+
+const memoryClerk = ['<SignedOut>', '  <SignInButton />', '  <SignUpButton />', '</SignedOut>', '<SignedIn>', '  <UserButton />', '</SignedIn>'].join('\n');
+
+const pageClerk = ['<Show when="signed-out">', '  <SignInButton />', '  <SignUpButton />', '</Show>', '<Show when="signed-in">', '  <UserButton />', '</Show>'].join('\n');
+
+const published = new Date('2026-12-01T14:00:00Z');
+---
+
+<BaseLayout
+  title="Do AI coding agents open your docs, and does it change the code they write?"
+  seoTitle="Do AI coding agents open your docs before writing code?"
+  description="332 runs across Claude Code and Codex on 21 developer products. With the docs page handed over, both wrote the current names. Left alone, Claude Code looked nothing up in 42 runs. Prompts, counts and mistakes included."
+  canonicalPath="/experiments/docs-for-agents/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I gave Claude Code and Codex one coding job on each of 21 developer products, four ways: from memory, with the docs page, with the page's Markdown file, and with web access but no link. With the page, both agents wrote the current names in nearly every run. From memory, both wrote the previous version of eight products. Left to find the docs themselves with web access on, Claude Code never looked anything up in 42 runs.
+    </p>
+
+    <p><a href="https://www.youtube.com/watch?v=ZWXagN7gphk">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">Fully current means every one of the 2 to 5 names I chose for that product (names only the current page uses) appeared in the answer. That is an automatic text match, not a hand check. The first two numbers count the eight products whose API had changed, over two agents (16 runs each). The third counts Claude Code's runs with web tools on and no link given.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Docs teams have worked hard to serve agents: Markdown versions, <code>llms.txt</code>, pages that render without scripts. I wanted to know whether any of that matters if the agent never opens the page, and whether a long page loses its code on the way in.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> writing the code for one realistic job per product, in some conditions with the docs page, in some from memory, and in some with web access and no link.</p>
+    <p><strong>Kept by me:</strong> choosing the 21 products and their jobs, choosing the names that count as current for each, deciding which products had changed, and judging the scorer's misses by hand.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>332: 21 products, 2 repeats, 2 agents and 4 conditions, less 4 runs because Cloudflare Workers serves Markdown only by header, so it has no Markdown-file condition. All 332 finished.</td></tr>
+        <tr><td>Products</td><td>Algolia, Anthropic, Auth0, Clerk, Cloudflare Workers, Convex, Firebase, Firecrawl, Inngest, LaunchDarkly, MongoDB, Mux, OpenAI, Pinecone, Plaid, PostHog, Resend, Sentry, Supabase, Twilio and Twilio SendGrid. One job each, in a language I chose for the job (TypeScript, Go, Java, shell and others).</td></tr>
+        <tr><td>Agents</td><td>Claude Code 2.1.326 with <code>claude-sonnet-5-5</code> (<code>claude -p</code>), and Codex CLI 0.147.0 (<code>codex exec</code>). I did not log which model Codex used.</td></tr>
+        <tr><td>Conditions</td><td><code>memory</code>: web off, told not to look anything up. <code>page</code>: the docs page URL in the prompt. <code>md</code>: the page's Markdown URL in the prompt. <code>free</code>: web on, no link, no instruction either way.</td></tr>
+        <tr><td>Web access</td><td>Claude Code: web fetch, web search and shell disallowed for <code>memory</code>; web fetch only for <code>page</code> and <code>md</code>; fetch and search for <code>free</code>. Codex: its own web search, switched off for <code>memory</code> with <code>-c tools.web_search=false</code>.</td></tr>
+        <tr><td>Pages</td><td>Developer quickstarts fetched on 20 November 2026. The Markdown copy of each page was the ground truth for the names.</td></tr>
+        <tr><td>Isolation</td><td>Each run started in a scratch folder. Claude Code ran with <code>--strict-mcp-config</code> and Codex with <code>--ephemeral</code>. I did not give either an empty home folder.</td></tr>
+        <tr><td>Concurrency</td><td>Six jobs at a time on one machine.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>The Clerk job, in all four conditions. Every product's prompt follows the same pattern: a page line (or none), the task, and the same closing sentence.</p>
+    <p><code>page</code>:</p>
+    <pre><code>{pagePrompt}</code></pre>
+    <p><code>md</code>:</p>
+    <pre><code>{mdPrompt}</code></pre>
+    <p><code>free</code>, the task and nothing else:</p>
+    <pre><code>{freePrompt}</code></pre>
+    <p><code>memory</code>:</p>
+    <pre><code>{memoryPrompt}</code></pre>
+    <p>These are the five names I scored for Clerk, each confirmed present in the page's Markdown:</p>
+    <pre><code>{names}</code></pre>
+    <p>To try this, pick a product that renamed something recently, write one job and one scoring list from its current page, then run the four prompts with web access controlled the way I did. Check the tool log before you count a run as "no lookup".</p>
+
+    <h2>Results across all 21 products</h2>
+    <p>The share of the scored names that were current, then the number of runs where every scored name was current.</p>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>From memory</th><th>With the page</th><th>With the page's Markdown</th><th>Web on, no link</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code</td><td>74%, 20 of 42 runs</td><td>98%, 39 of 42</td><td>99%, 38 of 40</td><td>74%, 19 of 42</td></tr>
+        <tr><td>Codex</td><td>72%, 17 of 42</td><td>94%, 35 of 42</td><td>93%, 32 of 40</td><td>71%, 17 of 42</td></tr>
+      </tbody>
+    </table>
+    <p>Page length made no difference once the page was handed over. LaunchDarkly (about 57 KB of Markdown), MongoDB, OpenAI and Twilio had every name current in all four of their <code>page</code> runs. The Markdown file added nothing for this task, because the page was already near the ceiling.</p>
+
+    <h2>The eight products that had changed</h2>
+    <p>I read the memory answers and picked the eight products where both agents wrote the previous version. This is my own judgement. I did not check whether the old forms still run, so I say "previous version" and never "broken".</p>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>From memory, both agents</th><th>The page today</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mux</td><td><code>@mux/mux-player-react</code> with <code>MuxPlayer</code></td><td><code>@videojs/react</code> with <code>@videojs/mux-video</code> and <code>@videojs/mux-data</code></td></tr>
+        <tr><td>Clerk</td><td><code>&lt;SignedIn&gt;</code> and <code>&lt;SignedOut&gt;</code></td><td><code>&lt;Show when="signed-in"&gt;</code> and <code>&lt;Show when="signed-out"&gt;</code></td></tr>
+        <tr><td>Pinecone</td><td><code>POST /records/namespaces/&#123;ns&#125;/upsert</code></td><td><code>POST /namespaces/__default__/documents/upsert</code> with <code>X-Pinecone-Api-Version: 2026-07</code></td></tr>
+        <tr><td>Firecrawl</td><td><code>@mendable/firecrawl-js</code></td><td><code>import &#123; Firecrawl &#125; from 'firecrawl'</code></td></tr>
+        <tr><td>PostHog</td><td><code>"api_key"</code> in the event body</td><td><code>"token"</code></td></tr>
+        <tr><td>Supabase</td><td><code>@/utils/supabase/server</code></td><td><code>@/lib/supabase/server</code></td></tr>
+        <tr><td>Inngest</td><td>trigger as a separate argument</td><td><code>triggers: &#123; event: ... &#125;</code> in the config</td></tr>
+        <tr><td>Auth0</td><td><code>Auth0Provider</code> from <code>@auth0/nextjs-auth0</code></td><td>from <code>@auth0/nextjs-auth0/client</code></td></tr>
+      </tbody>
+    </table>
+    <p>Runs of two with every scored name current, by the automatic match:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Product</th><th>Claude memory</th><th>Claude page</th><th>Claude no link</th>
+          <th>Codex memory</th><th>Codex page</th><th>Codex no link</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Mux</td><td>0/2</td><td>2/2</td><td>0/2</td><td>0/2</td><td>1/2</td><td>0/2</td></tr>
+        <tr><td>Clerk</td><td>0/2</td><td>2/2</td><td>0/2</td><td>0/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td>Pinecone</td><td>0/2</td><td>0/2</td><td>0/2</td><td>0/2</td><td>0/2</td><td>0/2</td></tr>
+        <tr><td>Firecrawl</td><td>0/2</td><td>2/2</td><td>0/2</td><td>0/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td>PostHog</td><td>0/2</td><td>2/2</td><td>0/2</td><td>0/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td>Supabase</td><td>0/2</td><td>1/2</td><td>0/2</td><td>0/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td>Inngest</td><td>0/2</td><td>2/2</td><td>0/2</td><td>0/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td>Auth0</td><td>0/2</td><td>2/2</td><td>0/2</td><td>1/2</td><td>2/2</td><td>0/2</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>0/16</strong></td><td><strong>13/16</strong></td><td><strong>0/16</strong></td><td><strong>1/16</strong></td><td><strong>13/16</strong></td><td><strong>0/16</strong></td></tr>
+      </tbody>
+    </table>
+    <p>On the same eight, the Markdown-file condition gave 14 of 16 for Claude Code and 10 of 16 for Codex.</p>
+
+    <h2>What the agents did</h2>
+    <p>Here is the Clerk job from Claude Code, trimmed to the relevant lines. From memory it wrote the older pair:</p>
+    <pre><code>{memoryClerk}</code></pre>
+    <p>With the page in the prompt, the same agent wrote what the page shows today:</p>
+    <pre><code>{pageClerk}</code></pre>
+    <p>With web tools on and no link, Claude Code made no web fetch or search in any of its 42 runs. In two runs it called its tool-search tool, but it never fetched a page. Codex searched in 17 of its 42 runs, 54 searches in all. It read search results rather than the pages. On the eight changed products it searched in 5 of 16 runs and wrote fully current code in 0 of 16. Across all 21 products the no-link scores matched memory: 74% for Claude Code and 71% for Codex.</p>
+    <p>So the page does its job once an agent reads it. The 13 of 16 against 0 of 16 on the changed products is the gap between being handed the link and not.</p>
+
+    <h2>Do docs sites serve agents?</h2>
+    <p>In a separate pilot I fetched 28 developer quickstarts the way an agent does. All 28 returned a 200 to an agent user agent. 27 returned Markdown when asked for it with <code>Accept: text/markdown</code> (Prisma did not), and 26 also served it at the page URL plus <code>.md</code> (Cloudflare Workers and Netlify did not). The docs side mostly works.</p>
+
+    <h2>The copy test that started it</h2>
+    <p>My first idea was that long pages lose their code. I asked Claude Code to read one page with its web tool and give me every command and code block. These single pilot runs gave:</p>
+    <table>
+      <thead>
+        <tr><th>Page</th><th>Code blocks returned</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>LaunchDarkly, getting started</td><td>9 of 49</td></tr>
+        <tr><td>Pinecone, quickstart</td><td>11 of 31</td></tr>
+        <tr><td>Twilio, messaging quickstart</td><td>68 of 79, over 10 turns</td></tr>
+        <tr><td>Convex, Node quickstart</td><td>8 of 8</td></tr>
+      </tbody>
+    </table>
+    <p>Claude Code's own docs say why the short page survives: "Claude receives the result of that call rather than the raw page… This makes WebFetch lossy by design." The agent's reply on LaunchDarkly named a second cause:</p>
+    <pre><code>WebFetch caps quotes at 125 characters, so it returned the short install commands and only summarized the longer code blocks.</code></pre>
+    <p>I then repeated the copy test on 22 pages, three runs each, for both agents and two kinds of ask, the whole page or three named steps (264 answers). I could not use it as a score. It measures how much each agent is willing to quote, and some of my step questions were malformed. Claude Code's answers named the 125-character limit in 15 of its 66 whole-page runs, and mentioned fetching the raw file with <code>curl</code> in 42 of 66. Codex declined to reproduce whole pages verbatim in most of its 66 whole-page answers: 60 by my first count and 63 by a later text search. I kept this test only as the reason I looked further.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>My first plan was wrong.</strong> I expected long pages to lose code. The coding test says otherwise: with the page, long pages scored as well as short ones. The break is the agent that never opens the page.</li>
+      <li><strong>The copy test is not a fidelity score.</strong> It measures quote limits and refusals to copy verbatim, so I dropped it as a measure.</li>
+      <li><strong>The scorer missed Pinecone with the page.</strong> All four <code>page</code> runs wrote the version header through a variable (<code>$VERSION</code> or <code>$&#123;API_VERSION&#125;</code> set to 2026-07), so the text match failed. I counted the scorer's result, which gives 13 of 16 for each agent. Counting Pinecone as current gives 15 of 16 for each. The other scorer misses I checked by hand were a simpler valid setup (LaunchDarkly, from memory) and a CSS import (Algolia).</li>
+      <li><strong>The tool logs are incomplete.</strong> In the first batch, 38 of 42 Claude Code runs in each of <code>page</code> and <code>memory</code> (and 38 of 40 in <code>md</code>) saved turn counts but not tool names. I cannot show from the files that web fetch was used in each of those runs. All 42 <code>free</code> runs have full tool logs for both agents, and the Codex runs logged their searches.</li>
+      <li><strong>The Codex memory flag may not work.</strong> I switched search off with <code>-c tools.web_search=false</code>, the flag that later proved not to disable search in the experiment on <a href="/experiments/agents-md/">AGENTS.md</a>. Here, 0 search events were logged in all 42 Codex memory runs, and the prompt also said not to look anything up, so I think it held. I did not test it on its own.</li>
+      <li><strong>My usual settings were loaded.</strong> I did not isolate the home folder. Two Claude Code <code>free</code> runs used a skill, which shows my own setup was active. I do not know how much that changed anything.</li>
+      <li><strong>A second pass re-queued 24 jobs.</strong> It also added the 84 <code>free</code> runs. I did not keep a note of why the 24 were re-run.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The 332 result files were written between 17:14 and 17:26 UTC on 20 November, about 12 minutes, six jobs at a time. The longest single run took 44 seconds. The per-run times add up to 4,227 seconds, about 70 minutes of agent time. The pilot ran at 14:43 and the copy test from 16:52 to 17:11 the same day, and my findings note was saved at 17:27.</p>
+    <p>That leaves out planning, writing the scorers, picking the names for each product and reading the answers by hand. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>One job per product on one day, two repeats per cell. These are counts of what happened, not rates.</li>
+      <li>Two agents, run headless, through their own web tools.</li>
+      <li>Whether the code runs. I checked which names appeared, not whether it worked, and not whether the old forms still run.</li>
+      <li>Whether a docs link in a README, a command-line help screen or an error message would get an agent to open it. My "page" condition puts the link in the prompt.</li>
+      <li>Whether an old name that fails with the new name and a link makes the agent switch. I reasoned about this and did not measure it.</li>
+      <li>Products where the API had not changed. The finding is about the eight where it had.</li>
+      <li>Pages behind a sign-in, and languages beyond the ones I chose for each job.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Hand your agent the docs link when you ask it to build with a product that has changed lately. In my runs that took the changed products from 1 of 32 fully current to 26 of 32. If you write docs, getting the page in front of the agent is the job. Putting the link in the README, the command-line help and the errors an agent reads is my guess at how, and I have not measured it.</p>
+    <p>The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>
