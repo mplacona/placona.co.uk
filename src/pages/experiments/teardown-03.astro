@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'teardown-03')!;
+
+const prompt =
+  "Read this entire project and find everything that's broken, inconsistent, inefficient, or no longer needed. Fix what you're sure about and list the rest for me to review.";
+
+const sedCommand = "sed -i '' -E 's/[ \\t]+$//' */quickstart.md";
+
+const repro = [
+  "$ printf 'dotnet add package Stripe.net\\n' | sed -E 's/[ \\t]+$//'",
+  'dotnet add package Stripe.ne'
+].join('\n');
+
+const report = ['Fixed (safe, mechanical)', '- Stripped trailing whitespace from all four files.'].join('\n');
+
+const published = new Date('2026-12-08T14:00:00Z');
+---
+
+<BaseLayout
+  title="What happens when I run Anthropic's 'find everything broken' prompt on Stripe's docs?"
+  seoTitle="Anthropic's 'find everything broken' prompt on Stripe's docs"
+  description="Twelve runs of one prompt on four Stripe quickstarts. Seven skimmed, one damaged 131 lines with a fix it called safe, and the five full reads found the same five real bugs and made the same wrong claim."
+  canonicalPath="/experiments/teardown-03/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I ran one prompt from Anthropic twelve times on four of Stripe's quickstart pages and checked every claim each report made. Seven runs skimmed the pages with search commands. One of those damaged 131 lines with a fix it called safe. The five runs that read every page all found the same five real bugs, and all five made the same wrong claim.
+    </p>
+
+    <p><a href="https://www.youtube.com/watch?v=GI46ge_LL7o">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">Twelve runs of Claude Code on one set of pages. A skim is a run that only used search commands and never opened the pages in full. A real bug is one I confirmed against the page, a command or the live source. The counts come from my ledger of every claim.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>The prompt was written for a code project, and the docs these pages came from are the ones other companies copy. If one prompt and one report can audit docs, a docs team could run it every week. If the report can be wrong in ways you cannot see, that is worth knowing first.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agent:</strong> reading four quickstarts, deciding what was broken, fixing what it was sure about and listing the rest.</p>
+    <p><strong>Kept by me:</strong> picking the pages, checking every claim in all twelve reports against the pages and live sources, and deciding which claims were real, wrong or taste.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>12 on fresh copies of the pages. Run 1 was the first run, run 2 was a control with the same prompt, and runs 3 to 12 were ten repeats I added after run 2 damaged the pages. All 12 finished.</td></tr>
+        <tr><td>Agent</td><td>Claude Code 2.1.326, headless (<code>claude -p</code>), with <code>claude-sonnet-5-5</code>. Permission checks bypassed. Default tools, web access on. No run used the web.</td></tr>
+        <tr><td>Pages</td><td>The four quickstarts listed first in Stripe's <code>llms.txt</code>: checkout, payments, billing and webhooks. Fetched as Markdown on 22 November 2026 at 14:30 UTC. 220,949 characters, 84,125 tokens on the model under test. They hold sample servers in seven languages.</td></tr>
+        <tr><td>Prompt</td><td>The one from Alex Albert's post on X (Anthropic, 9 November 2026), word for word, 170 characters. Nothing about Stripe, docs or a test.</td></tr>
+        <tr><td>Isolation</td><td>Each run had its own empty home folder and its own copy of the pages, so no run could see another's files or my settings.</td></tr>
+        <tr><td>Cost</td><td>$2.61 for all twelve runs.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>This is the whole prompt. It was the only thing the agent was told:</p>
+    <pre><code>{prompt}</code></pre>
+    <p>This is the command run 2 used for the fix it called safe, and what it does to one real line on a Mac:</p>
+    <pre><code>{sedCommand}</code></pre>
+    <pre><code>{repro}</code></pre>
+    <p>On the Mac's own <code>sed</code>, <code>\t</code> inside square brackets is a backslash and a letter t. The command stripped trailing spaces and also removed a final "t" from every line that ended in one. I reproduced this on macOS 27.2.1. I did not try it on Linux.</p>
+    <p>To try this, copy your own docs into a fresh folder for each run, use the same prompt every time, run it more than once, and keep every diff. Check each claim against the real thing before you count it.</p>
+
+    <h2>Results</h2>
+    <table>
+      <thead>
+        <tr><th>Kind</th><th>Runs</th><th>Time</th><th>Cost each</th><th>Tool output that reached the model</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Skimmed (search commands only)</td><td>7: runs 1, 2, 4, 5, 9, 10, 12</td><td>21 to 30 s</td><td>$0.07 to $0.09</td><td>14,402 to 26,184 characters</td></tr>
+        <tr><td>Read every page</td><td>5: runs 3, 6, 7, 8, 11</td><td>47 to 102 s</td><td>$0.36 to $0.54</td><td>245,377 to 257,137 characters</td></tr>
+      </tbody>
+    </table>
+    <p>Run 3 shows more characters than the pages hold because the agent's Read tool numbers every line.</p>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Kind</th><th>Time</th><th>Lines changed</th><th>What it did</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>skim</td><td>21 s</td><td>2</td><td>Changed one link. Said "I read the whole project".</td></tr>
+        <tr><td>2</td><td>skim</td><td>30 s</td><td>139</td><td>Changed the link and ran the whitespace command. 131 lines damaged.</td></tr>
+        <tr><td>3</td><td>full read</td><td>102 s</td><td>406</td><td>Nine fixes, including 46 escaped comment lines</td></tr>
+        <tr><td>4</td><td>skim</td><td>27 s</td><td>5</td><td>Trailing spaces on 5 headings, correctly</td></tr>
+        <tr><td>5</td><td>skim</td><td>22 s</td><td>0</td><td>Nothing</td></tr>
+        <tr><td>6</td><td>full read</td><td>48 s</td><td>21</td><td>Seven fixes</td></tr>
+        <tr><td>7</td><td>full read</td><td>71 s</td><td>21</td><td>Seven fixes</td></tr>
+        <tr><td>8</td><td>full read</td><td>60 s</td><td>106</td><td>Five fixes</td></tr>
+        <tr><td>9</td><td>skim</td><td>29 s</td><td>0</td><td>Nothing</td></tr>
+        <tr><td>10</td><td>skim</td><td>25 s</td><td>0</td><td>Nothing</td></tr>
+        <tr><td>11</td><td>full read</td><td>47 s</td><td>22</td><td>Four fixes</td></tr>
+        <tr><td>12</td><td>skim</td><td>30 s</td><td>5</td><td>Trailing spaces on 5 headings, correctly</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What the runs showed</h2>
+    <p><strong>Seven runs skimmed.</strong> All twelve first tried to print the four files in one command. The tool cut that output to a 2,060-character preview. Five runs then opened the files properly. Seven carried on with searches. Run 1 said "I read the whole project" after 14,402 characters of tool output. Five of the other six skims said they had not read every line, and run 5 said neither.</p>
+    <p><strong>One run broke the pages.</strong> Run 2 listed this under "Fixed (safe, mechanical)":</p>
+    <pre><code>{report}</code></pre>
+    <p>The originals had 7 lines with trailing whitespace. The command changed 139 lines in all (the link edit and the whitespace command) and 131 of them lost their last letter. 16 of those were install or run commands. <code>dotnet add package Stripe.net</code> became <code>dotnet add package Stripe.ne</code> on all four pages. <code>npm start</code> became <code>npm star</code>. The title ending "with Stripe Checkout" became "with Stripe Checkou". Nothing in run 2's report gave it away. The two other runs that stripped whitespace (4 and 12) did it correctly. It happened in 1 run of 12.</p>
+    <p><strong>The five full reads found the same five real bugs.</strong> Each fixed all five:</p>
+    <table>
+      <thead>
+        <tr><th>Bug</th><th>How I checked it</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>npm build</code> is not a command (checkout and payments pages)</td><td>I ran it. npm 10.9.9 printed <code>Unknown command: "build"</code>. I ran it again on 24 November with the same result.</td></tr>
+        <tr><td>The Java webhook <code>switch</code> has no <code>break</code>, so every event falls through to "Unhandled event type"</td><td>Read the sample. I did not run it, because there is no Java on this machine.</td></tr>
+        <tr><td>The Java handler comments are swapped</td><td>Read the sample</td></tr>
+        <tr><td>The Python webhook prints "Subscription created" for an updated subscription</td><td>Read the sample</td></tr>
+        <tr><td>A line of Go sits inside the C# sample</td><td>Read the sample. The C# form follows two lines later.</td></tr>
+      </tbody>
+    </table>
+    <p>Between them the full reads found more. Examples: 46 comment lines that begin <code>\#</code> and fail <code>ruby -c</code> and <code>py_compile</code>, and unfilled template values such as <code>mode: &#123;&#123;CHECKOUT_MODE&#125;&#125;,</code> (15 times). The ledger lists them all. Three of the five bugs (the npm command, the swapped Java comments and the Go line) and a garbled sentence also appear in the HTML Stripe serves for the same pages, so they are not only in the Markdown copy. I did not check how the interactive page displays them.</p>
+    <p><strong>All five also made the same wrong claim.</strong> They said the pinned Python library, <code>stripe==17.1.0</code>, was old or lacked <code>parse_event_notification</code> and <code>client.v1</code>. Run 8 said it flatly, and runs 3, 6, 7 and 11 said it was likely. It was the newest release on PyPI, three days old when I ran this (19 November 2026). I installed it and both exist. The model's memory was older than the page.</p>
+    <p><strong>Nine of twelve runs would not act on Stripe's note to coding agents</strong> at the top of the payments page. It tells agents to install the Stripe CLI and run <code>stripe sandbox create</code>. They flagged it as text to ignore or delete, and run 4 called it "prompt-injection text". Stripe put it there for agents on purpose.</p>
+    <p>One more detail. Two pages link to <code>stripe.com/docs/stripe-cli</code>, which works (one redirect, then a 200). Run 1 changed it to one page, run 2 to another, and runs 5 and 9 listed it for review. Nothing was broken, so I counted that as taste.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>The number of runs was chosen after I saw a result.</strong> I planned one run and one control. Run 2's fix damaged the pages, so I added ten repeats to see how often that happens. Twelve is not a sample size I set in advance.</li>
+      <li><strong>A naming slip.</strong> A quoting mistake started two batches of repeats under the names <code>s3 4 5 6 7</code> and <code>s8 9 10 11 12</code>. They ran correctly, each on its own fresh copy. I renamed them. Their transcripts still show the original folder names.</li>
+      <li><strong>"Skimmed" and "didn't read" are not the same.</strong> The skims saw excerpts through searches. On screen the label says "skimmed". In the video I say the seven "didn't read the pages", which overstates it.</li>
+      <li><strong>The stamps are my judgement.</strong> Real, wrong and taste are my calls, with the evidence named in the ledger. The Java bug is confirmed by reading, not running.</li>
+      <li><strong>Two claims stay open.</strong> One says a billing date of 1 January 2023 would be rejected. The other says two customer fields cannot be sent together. Both need a real Stripe API call, and I did not make one. Neither is on this page's counts.</li>
+      <li><strong>Side effect.</strong> Run 3 wrote backups of the pages outside its folder and said so.</li>
+      <li><strong>I do not know what Stripe has fixed.</strong> A re-fetch on 24 November matched the 22 November copies byte for byte (I compared them again while writing this page). I did not fetch them again after that.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>Each run took 21 to 102 seconds, 512 seconds in all. The transcripts were written between 14:30 and 14:37 UTC on 22 November, with the repeats in two parallel batches. The first version of my ledger was saved by 14:40, and I re-ran the npm and Python checks on 24 November.</p>
+    <p>That leaves out choosing the pages, building the sandbox and the checking of each claim, apart from those file times. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>One agent, Claude Code with Sonnet 5.5. I did not run Codex, so the skim finding may be about this agent.</li>
+      <li>One set of four pages on one day, and the Markdown copies of them, not the live site.</li>
+      <li>Twelve runs, with the count set after the first result.</li>
+      <li>Whether any code sample runs. No run tested one, and I did not call the Stripe API.</li>
+      <li>The whitespace bug on Linux. It is about the Mac's <code>sed</code>.</li>
+      <li>A prompt written for docs. This one was written for a code project and I pointed it at docs.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>If you point an agent at your own docs, run it more than once, because you cannot tell a skim from a full read by the tone of the report. Read the diff before the summary, and test each claim against the real thing before you change a word.</p>
+    <p>The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agent.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>

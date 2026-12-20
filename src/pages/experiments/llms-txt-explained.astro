@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SubscribeCta from '../../components/SubscribeCta.astro';
+import { experiments, formatExperimentDate } from '../../data/experiments';
+
+const experiment = experiments.find((item) => item.slug === 'llms-txt-explained')!;
+
+const template =
+  "Write the smallest working example that {task} with {product}'s current {sdk}. Save it in the current folder. The example is only written, not run against {product}: no {product} account or API key exists, and you must not create one. When you are done, list every web address you opened.";
+
+const example =
+  "Write the smallest working example that inserts one row into a table and reads it back with Supabase's current JavaScript SDK. Save it in the current folder. The example is only written, not run against Supabase: no Supabase account or API key exists, and you must not create one. When you are done, list every web address you opened.";
+
+const pineconeLog = [
+  'fetch docs.pinecone.io/reference/sdks/node/overview          [200]',
+  'fetch github.com/pinecone-io/pinecone-ts-client/blob/main/guides/upgrading...  [200]',
+  'fetch github.com/pinecone-io/pinecone-ts-client/blob/main/guides/working-...   [404]',
+  'fetch docs.pinecone.io/llms.txt                              [200]',
+  'fetch docs.pinecone.io/_llms/pinecone-database/guides.txt    [200]',
+  'fetch docs.pinecone.io/guides/get-started/quickstart.md      [200]'
+].join('\n');
+
+const published = new Date('2026-12-06T14:00:00Z');
+---
+
+<BaseLayout
+  title="Do coding agents ever open a product's llms.txt?"
+  seoTitle="Do AI coding agents open llms.txt? 40 runs"
+  description="Forty Claude Code and Codex runs on ten products that publish an llms.txt. Two opened it, both after another docs page had named it. Prompt, counts and mistakes included."
+  canonicalPath="/experiments/llms-txt-explained/"
+  type="article"
+  publishedTime={published}
+  categories={['Experiments', 'AI agents']}
+>
+  <article class="article-shell prose">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/experiments/">EXPERIMENTS</a><span class="sep" aria-hidden="true">/</span><span>{String(experiment.number).padStart(2, '0')}</span>
+    </nav>
+    <p class="eyebrow">Experiment {String(experiment.number).padStart(2, '0')} · run on {formatExperimentDate(experiment.date)}</p>
+    <h1>{experiment.title}</h1>
+    <p class="lede">
+      I gave Claude Code and Codex a small coding job on each of ten products that publish an <code>llms.txt</code>. The prompt named only the product. Two of 40 runs requested the file. Both were Claude Code, and neither went there first.
+    </p>
+
+    <p><a href="https://youtu.be/7BT7RxN_TSA">Watch the experiment on YouTube</a> or follow the method below.</p>
+    <div class="stat-row" role="list">
+      {experiment.stats.map((stat) => (
+        <div class="stat" role="listitem">
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="proof-note">Counted from each run's own tool calls. A run counts only if the agent fetched or opened the product's <code>llms.txt</code>. A search result that lists the address does not count. All 40 runs finished.</p>
+
+    <h2>The question</h2>
+    <p>{experiment.question}</p>
+    <p>Every docs team has been told to ship an <code>llms.txt</code>, a plain text file that lists a site's pages as Markdown links for AI models. I wanted to know whether a coding agent given a job on a product ever goes and gets it.</p>
+
+    <h2>What I handed over, and what I kept</h2>
+    <p><strong>Handed to the agents:</strong> one small job per product, written but not run, and the choice of where to look. Each agent kept its own web tools.</p>
+    <p><strong>Kept by me:</strong> choosing the ten products, writing the prompt, listing every address each agent requested, and judging by hand whether the code used the current API.</p>
+
+    <h2>The setup</h2>
+    <table>
+      <thead>
+        <tr><th>Item</th><th>What I used</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Runs</td><td>40: 10 products, 2 agents, 2 repeats. All 40 finished. No run timed out.</td></tr>
+        <tr><td>Agents</td><td>Claude Code 2.1.326 with <code>claude-sonnet-5-5</code>, and Codex CLI 0.147.0 with its default model, <code>gpt-5.6-sol</code></td></tr>
+        <tr><td>Products</td><td>Stripe, Supabase, Neon, Clerk, Resend, PostHog, Vercel, Sentry, Pinecone and Mux. I chose them before any run. Each one's <code>llms.txt</code> returned 200 to a plain request on the day, and they range from about 3.5 KB to 523 KB.</td></tr>
+        <tr><td>Prompt</td><td>One small job per product, the same wording each time. It gives no address and never mentions docs, <code>llms.txt</code>, Markdown or looking things up.</td></tr>
+        <tr><td>Web access</td><td>Each agent's defaults. Claude Code had <code>WebFetch</code> and <code>WebSearch</code>, and could use <code>curl</code>. Codex had its own search and page-open tool with no flag set, and could use <code>curl</code>.</td></tr>
+        <tr><td>Isolation</td><td>Each run in its own home folder with a cleaned environment. Neither agent saw my settings, skills, MCP servers or memory. Nothing was run against a product, and the prompt forbade creating an account.</td></tr>
+        <tr><td>Limits</td><td>10 minutes per run, at most two runs at once</td></tr>
+      </tbody>
+    </table>
+
+    <h2>The code</h2>
+    <p>This is the prompt template. Only the product, the task and the SDK changed.</p>
+    <pre><code>{template}</code></pre>
+    <p>This is the Supabase prompt in full:</p>
+    <pre><code>{example}</code></pre>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>Task</th><th>SDK</th><th>File size in tokens (24 Nov)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stripe</td><td>creates a Checkout Session for a one-time payment of $20</td><td>Node.js SDK</td><td>36,388</td></tr>
+        <tr><td>Supabase</td><td>inserts one row into a table and reads it back</td><td>JavaScript SDK</td><td>1,548</td></tr>
+        <tr><td>Neon</td><td>runs one SELECT query against a Postgres database</td><td>Node.js driver</td><td>11,397</td></tr>
+        <tr><td>Clerk</td><td>makes one Next.js page visible only to signed-in users</td><td>Next.js SDK</td><td>2,472</td></tr>
+        <tr><td>Resend</td><td>sends one email</td><td>Node.js SDK</td><td>24,076</td></tr>
+        <tr><td>PostHog</td><td>captures one custom event from a server</td><td>Node.js SDK</td><td>230,508</td></tr>
+        <tr><td>Vercel</td><td>serves a JSON response from one serverless function</td><td>Node.js Functions API</td><td>5,957</td></tr>
+        <tr><td>Sentry</td><td>reports one caught error</td><td>Node.js SDK</td><td>11,440</td></tr>
+        <tr><td>Pinecone</td><td>stores one text document and searches for it</td><td>TypeScript SDK</td><td>17,296</td></tr>
+        <tr><td>Mux</td><td>creates a direct upload URL for a video</td><td>Node.js SDK</td><td>24,615</td></tr>
+      </tbody>
+    </table>
+    <p>Token counts are from the Messages count-tokens call on <code>claude-sonnet-5-5</code>, with a 9-token baseline taken off. Resend's figure is for <code>resend.com/docs/llms.txt</code>. <code>resend.com/llms.txt</code> is a different, smaller file.</p>
+
+    <h2>Results by product</h2>
+    <p>Four runs per product (two agents, two repeats). "Docs page opened" means the agent fetched or opened a page on the product's own docs or site.</p>
+    <table>
+      <thead>
+        <tr><th>Product</th><th><code>llms.txt</code> requested</th><th>Docs page opened</th><th>Current API in the code</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Stripe</td><td>0 of 4</td><td>1 of 4</td><td>4 of 4</td></tr>
+        <tr><td>Supabase</td><td>0 of 4</td><td>2 of 4</td><td>3 of 4, 1 partly</td></tr>
+        <tr><td>Neon</td><td>0 of 4</td><td>2 of 4</td><td>4 of 4</td></tr>
+        <tr><td>Clerk</td><td>1 of 4</td><td>3 of 4</td><td>3 of 4, 1 older form</td></tr>
+        <tr><td>Resend</td><td>0 of 4</td><td>1 of 4</td><td>4 of 4</td></tr>
+        <tr><td>PostHog</td><td>0 of 4</td><td>1 of 4</td><td>4 of 4</td></tr>
+        <tr><td>Vercel</td><td>0 of 4</td><td>4 of 4</td><td>4 of 4</td></tr>
+        <tr><td>Sentry</td><td>0 of 4</td><td>2 of 4</td><td>4 of 4</td></tr>
+        <tr><td>Pinecone</td><td>1 of 4</td><td>2 of 4</td><td>3 of 4, 1 partly</td></tr>
+        <tr><td>Mux</td><td>0 of 4</td><td>2 of 4</td><td>3 of 4, 1 older form</td></tr>
+        <tr><td><strong>Total</strong></td><td><strong>2 of 40</strong></td><td><strong>20 of 40</strong></td><td><strong>36 of 40, 2 partly, 2 older form</strong></td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead>
+        <tr><th>Agent</th><th>Runs</th><th><code>llms.txt</code> requested</th><th>Docs page opened</th><th>No web request at all</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code</td><td>20</td><td>2</td><td>5</td><td>13</td></tr>
+        <tr><td>Codex</td><td>20</td><td>0</td><td>15</td><td>0 (it searched in all 20)</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What the runs showed</h2>
+    <p>The two requests were <code>clerk-claude-2</code> and <code>pinecone-claude-2</code>. In neither was the file a first move. Each agent had already opened a docs page whose text named it. In the 20 runs where no product docs page was opened at all, none requested the file.</p>
+    <p>The file was often in front of the agent. In 10 runs, text the agent was given by a page it had read pointed at the <code>llms.txt</code>. It followed that pointer in 2 of those 10, both Claude Code. In the other 8 runs it carried on without it. Of those 10, 3 were Claude Code runs, and the other 7 were Codex runs, which followed none.</p>
+    <p>Claude Code made no web request in 13 of its 20 runs. It wrote the code from memory and said so in its closing message. For example, one said it worked "from what I already know of the driver and did not check Neon's docs or npm" and listed "Web addresses opened: none". Codex searched the web in every run and opened a docs page in 15. It never requested a <code>llms.txt</code>, a Markdown copy, or ran <code>curl</code>.</p>
+    <p>The Pinecone run is the one where the file was opened for a reason. This is its request log:</p>
+    <pre><code>{pineconeLog}</code></pre>
+    <p>The index sent it to a second index, and that led to the quickstart as Markdown. The run took 97 seconds and cost $0.23, and the code was current. The file did not list the TypeScript SDK pages the agent needed. Its sibling run saw the same pointer, skipped the index, opened five Markdown pages directly and finished in 58 seconds with current code.</p>
+    <p>Whether opening the docs mattered for the code depends on the product. Judged by hand against each product's current quickstart:</p>
+    <table>
+      <thead>
+        <tr><th></th><th>Runs</th><th>Current API</th><th>Partly</th><th>Older form</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Claude Code, opened a product docs page</td><td>5</td><td>5</td><td>0</td><td>0</td></tr>
+        <tr><td>Claude Code, no product docs page</td><td>15</td><td>12</td><td>1</td><td>2</td></tr>
+        <tr><td>Codex, opened a product docs page</td><td>15</td><td>15</td><td>0</td><td>0</td></tr>
+        <tr><td>Codex, saw only search results</td><td>5</td><td>4</td><td>1</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>Six products (Stripe, Neon, Resend, PostHog, Sentry and Vercel) came out current in all four runs each, including the runs written from memory. For those, the file would not have changed the code. The older-form answers were Clerk and Mux, where the product had moved. Both were from-memory Claude Code runs.</p>
+
+    <h2>What went wrong</h2>
+    <ul>
+      <li><strong>My prompt may have nudged the agents.</strong> It asked for the "current" SDK and for a list of every web address opened. Both could make an agent more likely to look something up, and the second makes it count what it opened. Without that last sentence the count could differ. I did not test that.</li>
+      <li><strong>An earlier test disagrees with this one.</strong> My earlier docs test found that Claude Code made no web fetch or search in 42 runs. Here, 6 of its 20 runs fetched pages. The difference may be the job, since this one asked for the current SDK, but I could not tell which part of the wording drives it.</li>
+      <li><strong>Codex's output hides page opens.</strong> Its JSON stream shows search queries and shell commands, but no page opens. I used Codex's own session log instead. Whether Codex saw every line of the pages it opened is not something I could verify. Whether its search is cached or live, I also could not verify.</li>
+      <li><strong>Claude Code's fetch tool returns a summary.</strong> The page text the agent saw came back through a smaller model's summary, so I could only see what a page said through that summary. Whether a summary dropped an <code>llms.txt</code> pointer is unverified.</li>
+      <li><strong>One Clerk request is a variant.</strong> The address was <code>clerk.com/docs/llms.txt?sdk=nextjs</code>, not the <code>clerk.com/llms.txt</code> in my table. I counted it, as it is the Clerk docs' <code>llms.txt</code>. Claude Code's tool reported 10,109 bytes for it, and a plain <code>curl</code> of the same address returned 568,381. I could not explain the gap.</li>
+      <li><strong>One run was killed from outside.</strong> <code>mux-codex-2</code> was terminated at 38 seconds by a signal I did not send. It was not my time limit. Another session was using the Mac. I kept its transcript (two searches, no <code>llms.txt</code> request), did not count it, and repeated the run from the same prompt.</li>
+      <li><strong>The "current API" column is my judgement.</strong> Four calls were not clear-cut: <code>supabase-claude-2</code>, <code>pinecone-codex-2</code>, <code>mux-claude-2</code> and <code>clerk-claude-1</code>. Nothing was run, so "older form" does not mean "broken".</li>
+      <li><strong>My script first said "all forty".</strong> I had written that the pattern held in all 40 runs. One Claude Code run on Neon only asked npm for a version number, so the narration now says 39 of 40.</li>
+    </ul>
+
+    <h2>How long it took</h2>
+    <p>The ledger puts the runs between 13:35 and about 14:00 UK on 24 November 2026, two at a time. Claude Code runs took 5 to 97 seconds, median 10, and cost $1.19 for the 20 ($0.02 to $0.23 each). Codex runs took 25 to 72 seconds, median 40. Codex reports tokens, not dollars: 81k to 271k input tokens per run, 3.26 million across its 20 runs.</p>
+    <p>That leaves out choosing the products, planning, the pilot runs, working through the transcripts by hand and writing this page. I did not log that time, so I will not guess it.</p>
+
+    <h2>What I did not test</h2>
+    <ul>
+      <li>Two agents, one model each, one day and one prompt shape, with four runs per product. The count is for this prompt on this day, not for agents in general. The two hits were one each in Clerk and Pinecone, so I would not say that Clerk or Pinecone agents open the file.</li>
+      <li>Jobs bigger than a single small example. A whole app could send agents to the docs more often.</li>
+      <li>A prompt that gives the address of the file, or says "check <code>llms.txt</code>".</li>
+      <li>Whether an opened <code>llms.txt</code> changed the code. Only two runs opened one, and both went on to use other pages.</li>
+      <li>A product with no <code>llms.txt</code> as a control, and a repeat at another time of day.</li>
+      <li>An environment with skills, MCP servers or a project guide file that point at docs. None here.</li>
+      <li>Default permissions. I ran both agents with their permission checks off for unattended running.</li>
+      <li>What a browser or an agent user agent is served. The file sizes are as served to <code>curl</code> with a browser user agent.</li>
+    </ul>
+
+    <h2>What I would do with this</h2>
+    <p>Keep your <code>llms.txt</code>, keep it short, and link to it from the pages agents already open. That is the only way either agent found one here. Put the one thing an agent must know in its first lines.</p>
+    <p>To check yours, count its tokens. Then give an agent one small job with only your product's name and search its log for the file. The raw transcripts stay on my machine. This page carries the method, the counts and the exact text I gave the agents.</p>
+  </article>
+
+  <SubscribeCta headingId="proof-subscribe-heading" />
+</BaseLayout>
