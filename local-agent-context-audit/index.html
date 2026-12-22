@@ -17,40 +17,40 @@
 <h2 id="read-the-categories-before-you-guess">Read the categories before you guess</h2>
 <p>My agent splits its startup cost into buckets: system prompt, instruction files, skills, built-in tools, custom tools, MCP tools, extensions, and the response reserve.</p>
 <p>The split matters more than the total.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Category</th><th>Tokens</th></tr></thead><tbody><tr><td>System prompt</td><td>657</td></tr><tr><td>Instruction files</td><td>623</td></tr><tr><td>Skills</td><td>1.1k</td></tr><tr><td>Built-in tools</td><td>641</td></tr><tr><td>Custom tools</td><td>12.2k</td></tr><tr><td>Extensions</td><td>1.3k</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System prompt</td>
+<td>657</td>
+</tr>
+<tr>
+<td>Instruction files</td>
+<td>623</td>
+</tr>
+<tr>
+<td>Skills</td>
+<td>1.1k</td>
+</tr>
+<tr>
+<td>Built-in tools</td>
+<td>641</td>
+</tr>
+<tr>
+<td>Custom tools</td>
+<td>12.2k</td>
+</tr>
+<tr>
+<td>Extensions</td>
+<td>1.3k</td>
+</tr>
+</tbody>
+</table>
 <p>The custom-tools row dwarfed the rest.</p>
 <p>If your agent does not give you this breakdown, get one before you change anything. Otherwise you are changing settings to see what happens.</p>
 <h2 id="my-first-answer-was-wrong">My first answer was wrong</h2>
@@ -63,44 +63,44 @@
 <p><strong>Read your own instrument.</strong> The absent row answered the question before I went spelunking. I was hunting a suspect I already had in mind.</p>
 <h2 id="measure-the-definitions-not-the-names">Measure the definitions, not the names</h2>
 <p>Custom tools meant tools registered by installed packages. About 30 of them. I read the source and measured each one: description, prompt snippet, parameter schema.</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Tool</th><th>Tokens</th></tr></thead><tbody><tr><td>Subagent orchestration</td><td>~4,500</td></tr><tr><td>Web search</td><td>~1,078</td></tr><tr><td>Fetch content</td><td>~745</td></tr><tr><td>Search content retrieval</td><td>~412</td></tr><tr><td>Source check</td><td>~355</td></tr><tr><td>Seven memory tools combined</td><td>~563</td></tr><tr><td>Six file and shell tools combined</td><td>~364</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subagent orchestration</td>
+<td>~4,500</td>
+</tr>
+<tr>
+<td>Web search</td>
+<td>~1,078</td>
+</tr>
+<tr>
+<td>Fetch content</td>
+<td>~745</td>
+</tr>
+<tr>
+<td>Search content retrieval</td>
+<td>~412</td>
+</tr>
+<tr>
+<td>Source check</td>
+<td>~355</td>
+</tr>
+<tr>
+<td>Seven memory tools combined</td>
+<td>~563</td>
+</tr>
+<tr>
+<td>Six file and shell tools combined</td>
+<td>~364</td>
+</tr>
+</tbody>
+</table>
 <p>One tool was over a third of the bucket. Its parameter schema alone carried 184 fields and roughly 3,400 tokens of field descriptions.</p>
 <p>That package shipped a setting to control description length. I measured all three modes before touching it:</p>
 <pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>default    ~1,128 tokens</span></span>
@@ -143,36 +143,36 @@
 <p>Locally the trade is easier to reason about than it looks. At roughly 48 tok/s, 16k of reserve is about five and a half minutes of sustained generation. I have never once needed that in a coding session. I halved it.</p>
 <p>If you write long documents through your agent, leave it alone. The point is not the setting. It is that I spent an hour on tool definitions worth a few hundred tokens each while an 8,000 token decision sat one row below them.</p>
 <h2 id="where-it-landed">Where it landed</h2>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Change</th><th>Tokens</th></tr></thead><tbody><tr><td>Two never-used tools disabled</td><td>~767</td></tr><tr><td>One dead proxy tool disabled</td><td>~65</td></tr><tr><td>Custom description for the biggest tool</td><td>~435</td></tr><tr><td>Built-in tools deduplicated</td><td>~273</td></tr><tr><td>Response reserve halved</td><td>~8,192</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two never-used tools disabled</td>
+<td>~767</td>
+</tr>
+<tr>
+<td>One dead proxy tool disabled</td>
+<td>~65</td>
+</tr>
+<tr>
+<td>Custom description for the biggest tool</td>
+<td>~435</td>
+</tr>
+<tr>
+<td>Built-in tools deduplicated</td>
+<td>~273</td>
+</tr>
+<tr>
+<td>Response reserve halved</td>
+<td>~8,192</td>
+</tr>
+</tbody>
+</table>
 <p>About 9,700 tokens, roughly 7% of the window, most of it from the one change that had nothing to do with tools.</p>
 <p>The order that worked:</p>
 <ol>

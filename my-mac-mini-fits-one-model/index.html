@@ -7,37 +7,37 @@
 <p>macOS does not let Metal wire all 48GB. On this machine, the Metal cap is 37.44GB. oMLX refuses to start a prompt above 90% of that ceiling, leaving a working budget of about 33GB.</p>
 <p>The default, Qwen3.6-35B-A3B at 4-bit, is 19.08GB and stays pinned. That leaves roughly 14GB for another model.</p>
 <p>For months I had seven models in the picker. Four of them could not serve a prompt:</p>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-<table><thead><tr><th>Model</th><th>Size</th><th>What happened</th></tr></thead><tbody><tr><td>gemma-4-26b 8-bit</td><td>27.34GB</td><td>507, projected 46.42GB</td></tr><tr><td>gemma-4-31B</td><td>21.87GB</td><td>507, projected 40.95GB</td></tr><tr><td>Qwen3.6-35B-A3B 6-bit</td><td>27.55GB</td><td>507, zero successful requests ever</td></tr><tr><td>Qwen3-Coder-30B-A3B</td><td>16.80GB</td><td>Loaded, then rejected every prompt</td></tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Size</th>
+<th>What happened</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gemma-4-26b 8-bit</td>
+<td>27.34GB</td>
+<td>507, projected 46.42GB</td>
+</tr>
+<tr>
+<td>gemma-4-31B</td>
+<td>21.87GB</td>
+<td>507, projected 40.95GB</td>
+</tr>
+<tr>
+<td>Qwen3.6-35B-A3B 6-bit</td>
+<td>27.55GB</td>
+<td>507, zero successful requests ever</td>
+</tr>
+<tr>
+<td>Qwen3-Coder-30B-A3B</td>
+<td>16.80GB</td>
+<td>Loaded, then rejected every prompt</td>
+</tr>
+</tbody>
+</table>
 <p>The Coder failure was the worst one. It loaded, held 16GB of wired memory, then the prefill guard rejected the first prompt. A failed request left the machine carrying a model until something evicted it.</p>
 <p>The default model had served 85% of 9,398 lifetime requests. That was less a preference and more of “the only model that reliably answered” 😂.</p>
 <p>I considered raising <a href="https://osxdaily.com/2025/05/07/how-to-increase-vram-allocation-on-apple-silicon-mac/" target="_blank" rel="noopener noreferrer"><code>iogpu.wired_limit_mb</code></a>. Published guidance for a 48GB Mac suggests 40GB, leaving 8GB for the OS. The measurement on this machine made that a bad idea:</p>
