@@ -6,6 +6,14 @@ export function getStaticPaths() {
   return apps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
 }
 const { app } = Astro.props;
+let downloadUrl = app.appStoreUrl;
+if (app.slug === 'farm-mart' && downloadUrl) {
+  const campaign = new URL(downloadUrl);
+  campaign.searchParams.set('pt', '128364324');
+  campaign.searchParams.set('ct', 'web-farmmart-organic');
+  campaign.searchParams.set('mt', '8');
+  downloadUrl = campaign.href;
+}
 
 const pageUrl = new URL(`/apps/${app.slug}/`, Astro.site).href;
 const appSchema =
@@ -55,7 +63,7 @@ const appSchema =
       )}
       <p class="lede">{app.description}</p>
       {app.appStoreUrl ? (
-        <a class="button-secondary" href={app.appStoreUrl}>Download on the App Store</a>
+        <a class="button-secondary" href={downloadUrl}>Download on the App Store</a>
       ) : (
         <a class="button-secondary" href={`/apps/${app.slug}/support/`}>Get support</a>
       )}
