@@ -19,6 +19,10 @@ export type App = {
   features?: string[];
   /** Support page FAQ. Answers are trusted static HTML (they may contain links). */
   faq?: { question: string; answer: string }[];
+  /** Questions shown on the app page and published as FAQPage structured data. Plain text only. */
+  pageFaq?: { question: string; answer: string }[];
+  /** Full page and share title, when the default "name — tagline" isn't wanted. */
+  pageTitle?: string;
   /** Link to the licence terms (for example Apple's Standard EULA), shown on the support page. */
   termsUrl?: string;
   /** Headed privacy sections. When set they replace the generic privacyDetails layout. Paragraphs are trusted static HTML. */
@@ -175,7 +179,8 @@ export const apps: App[] = [
   },
   {
     slug: 'farm-mart',
-    name: 'Farm Mart: As Advertised',
+    name: 'Farm Mart: Cosy Farm Tycoon',
+    pageTitle: 'Farm Mart: Cosy Farm Tycoon — Harvest, stock and sell',
     tagline: 'Harvest, stock, sell. For real',
     status: 'Farm shop game for iPhone',
     icon: '/images/apps/farm-mart-icon.png',
@@ -183,20 +188,43 @@ export const apps: App[] = [
     schema: {
       applicationCategory: 'GameApplication',
       offers: [
-        { name: 'Free download', price: '0' },
-        { name: 'Full Game', price: '7.99' },
-        { name: 'Full Game (Weekly)', price: '1.99' },
-        { name: 'Full Game (Monthly)', price: '3.99' }
+        { name: 'Free download', price: '0' }
       ]
     },
-    description: 'Farm Mart is a cosy idle-arcade farm shop game for iPhone. Harvest, stock shelves, serve customers and grow across five towns. No ads, gems or energy timers.',
+    description: 'Run a cosy farm shop on iPhone. Play Sunny Acres free. Try Millbrook Bakery free until your first loaf sells. No ads, gems or energy timers.',
     boundaryHeading: 'The game you always hoped the ads were showing you.',
-    boundary: 'Harvest crops, carry them to your mart, stock the shelves and serve customers, then hire staff and grow across five towns: Sunny Acres, Millbrook Bakery, Clover Dairy, Orchard Hill and Snowberry Fell in Lapland, which opens on 1 December. The first town is free; a one-time Full Game unlock opens the rest. iPhone only, iOS 26 or later.',
+    boundary: 'Harvest crops, stock your shelves and serve customers. Run Sunny Acres for free. Once you finish Sunny Acres, play Millbrook Bakery for free until your first loaf sells. Afterwards, you can keep playing Sunny Acres for free. With Full Game you can finish Millbrook, then progress through Clover Dairy, Orchard Hill and Snowberry Fell. Full Game is available as a lifetime purchase or a subscription. Designed for iPhone. Requires iOS 26 or later.',
     features: [
       'Harvest, carry, stock and serve: a hands-on farm shop you run yourself.',
-      'Hire staff and grow across five towns, from Sunny Acres to Snowberry Fell in Lapland.',
+      'Hire staff and grow from Sunny Acres to Snowberry Fell in Lapland.',
       'No ads, no gems and no energy timers.',
-      'The first town is free. Full Game opens the others as a one-time lifetime purchase or a subscription.'
+      'Sunny Acres is free. Millbrook Bakery is free until your first loaf sells. With Full Game, finish Millbrook and work your way through the later towns.'
+    ],
+    pageFaq: [
+      {
+        question: 'Is there a real version of the farm game in the ads?',
+        answer: 'Farm Mart is a real, playable farm shop game for iPhone, made for people who wanted to play what those farm game ads show. You walk your farmer around, harvest crops, stock the shelves and serve customers yourself.'
+      },
+      {
+        question: 'Does Farm Mart have ads or in-app currency to buy?',
+        answer: 'Farm Mart has no ads, no gems and no energy timers. You earn coins by playing, and they cannot be bought.'
+      },
+      {
+        question: 'What is free and what is paid?',
+        answer: 'Sunny Acres is entirely free. Millbrook Bakery is free until your first loaf sells. Full Game is paid: it lets you finish Millbrook and continue to Clover Dairy, Orchard Hill and Snowberry Fell, a Christmas town in Lapland. Lanternport, a New Year harbour town, opens on 31 December 2026 to Full Game players who have finished Snowberry Fell.'
+      },
+      {
+        question: 'Is there a subscription, or can I pay once?',
+        answer: 'You can choose either. Buy the lifetime unlock once and keep it, or subscribe weekly or monthly. Subscriptions renew automatically until you cancel.'
+      },
+      {
+        question: 'Does Farm Mart work offline?',
+        answer: 'Yes, the game plays without a network connection. You need to be online to buy or restore Full Game.'
+      },
+      {
+        question: 'Which iPhones does Farm Mart run on?',
+        answer: 'Farm Mart runs on any iPhone with iOS 26 or later. It is available in 11 languages.'
+      }
     ],
     privacy: 'Farm Mart has no account, no ads and no tracking. Your save game stays on your iPhone, purchases are handled by Apple and RevenueCat, and anonymous gameplay statistics, which you can turn off, help improve the game.',
     privacyDetails: [],
@@ -245,7 +273,7 @@ export const apps: App[] = [
     faq: [
       {
         question: 'What is free, and what does Full Game include?',
-        answer: 'The first town is free to play. Full Game opens the other towns. You can unlock it with a one-time lifetime purchase, or with a weekly or monthly auto-renewing subscription. The price for each option is shown on the purchase screen before you buy.'
+        answer: 'Play Sunny Acres for free, then try Millbrook Bakery through your first loaf sale. Full Game unlocks the rest of Millbrook and the later towns. You can unlock it with a one-time lifetime purchase, or with a weekly or monthly auto-renewing subscription. The price for each option is shown on the purchase screen before you buy.'
       },
       {
         question: 'How do I restore my purchases?',

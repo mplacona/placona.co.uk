@@ -25,7 +25,7 @@ export const sitemapDates = {
   '/apps/voicecrisp/': '2026-11-28',
   '/apps/voicecrisp/privacy/': '2026-11-28',
   '/apps/voicecrisp/support/': '2026-11-28',
-  '/apps/farm-mart/': '2026-11-30',
+  '/apps/farm-mart/': '2026-12-25',
   '/apps/farm-mart/privacy/': '2026-12-04',
   '/apps/green-room/': '2026-11-28',
 };

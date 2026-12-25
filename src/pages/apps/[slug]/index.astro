@@ -41,13 +41,26 @@ const appSchema =
         }
       ]
     : [];
+const faqSchema = app.pageFaq
+  ? [
+      {
+        '@type': 'FAQPage',
+        '@id': `${pageUrl}#faq`,
+        mainEntity: app.pageFaq.map((item) => ({
+          '@type': 'Question',
+          name: item.question,
+          acceptedAnswer: { '@type': 'Answer', text: item.answer }
+        }))
+      }
+    ]
+  : [];
 ---
 
 <BaseLayout
-  title={`${app.name} — ${app.tagline}`}
+  title={app.pageTitle ?? `${app.name} — ${app.tagline}`}
   description={app.description}
   canonicalPath={`/apps/${app.slug}/`}
-  extraSchema={appSchema}
+  extraSchema={[...appSchema, ...faqSchema]}
 >
   <article class="app-page">
     <section class="hero">
@@ -92,6 +105,18 @@ const appSchema =
         <p>{app.pricing}</p>
       </section>
     )}
+    {app.pageFaq && (
+      <section class="content-section app-faq">
+        <p class="eyebrow">Questions</p>
+        <h2>Before you download.</h2>
+        {app.pageFaq.map((item) => (
+          <>
+            <h3>{item.question}</h3>
+            <p>{item.answer}</p>
+          </>
+        ))}
+      </section>
+    )}
     {app.relatedLinks && (
       <section class="content-section">
         <p class="eyebrow">Also useful</p>
@@ -121,6 +146,8 @@ const appSchema =
   .feature-list { margin: 0; padding-left: 1.25rem; max-width: 42rem; font-size: 1.1rem; line-height: 1.6; }
   .feature-list li + li { margin-top: 0.6rem; }
   .feature-list li::marker { color: var(--accent); }
+  .app-faq h3 { margin: 1.5rem 0 0.4rem; }
+  .app-faq p:not(.eyebrow) { margin: 0; max-width: 42rem; }
   .related-link h2 { margin: 0 0 0.4rem; font-size: clamp(1.3rem, 2.3vw, 1.7rem); }
   .related-link p { margin: 0; max-width: 42rem; color: var(--ink-2); }
 </style>
