@@ -59,6 +59,8 @@ const faqSchema = app.pageFaq
 <BaseLayout
   title={app.pageTitle ?? `${app.name} — ${app.tagline}`}
   description={app.description}
+  image={app.shareImage}
+  imageAlt={app.shareImageAlt}
   canonicalPath={`/apps/${app.slug}/`}
   extraSchema={[...appSchema, ...faqSchema]}
 >

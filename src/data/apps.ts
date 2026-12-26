@@ -15,6 +15,9 @@ export type App = {
   relatedLinks?: { href: string; label: string; description: string }[];
   /** Site-relative path to a square icon; when set, the app page shows it beside the name. */
   icon?: string;
+  /** Site-relative path to a 1200x630 share image; the site's default card is used when unset. */
+  shareImage?: string;
+  shareImageAlt?: string;
   /** Short bullets for the app page. */
   features?: string[];
   /** Support page FAQ. Answers are trusted static HTML (they may contain links). */
@@ -184,6 +187,8 @@ export const apps: App[] = [
     tagline: 'Harvest, stock, sell. For real',
     status: 'Farm shop game for iPhone',
     icon: '/images/apps/farm-mart-icon.png',
+    shareImage: '/images/apps/farm-mart-share.jpg',
+    shareImageAlt: 'Farm Mart for iPhone: a farmer carries tomatoes past a farm shop full of customers. Run your farm shop. No ads. No gems.',
     appStoreUrl: 'https://apps.apple.com/gb/app/farm-mart-as-advertised/id6830370051',
     schema: {
       applicationCategory: 'GameApplication',
